@@ -1,0 +1,13 @@
+var text16BLFnt = new TextFormat();
+text16BLFnt.bold = true;
+text16BLFnt.font = "Tahoma";
+text16BLFnt.size = 14;
+text16BLFnt.align = "center";
+text16BLFnt.color = 16777215;
+var text14BCFnt = new TextFormat();
+text14BCFnt.bold = true;
+text14BCFnt.font = "Tahoma";
+text14BCFnt.size = 14;
+text14BCFnt.align = "center";
+text14BCFnt.color = 16777215;
+stop();

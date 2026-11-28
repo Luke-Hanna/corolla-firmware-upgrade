@@ -1,0 +1,7 @@
+[2m2026-11-27T01:18:03.242956Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Using preferred backend Vulkan
+[2m2026-11-27T01:18:03.284298Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Using graphics API vulkan on NVIDIA GeForce GTX 1660 SUPER (type: DiscreteGpu)
+[2m2026-11-27T01:18:03.285727Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Using surface format Rgba8Unorm
+[2m2026-11-27T01:18:03.507729Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK"), Name("Source Han Sans"), Name("WenQuanYi Zen Hei"), Name("Arial Unicode MS")] as Proportional: no unicode fonts found!
+[2m2026-11-27T01:18:03.508125Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Opening file:///C:/Users/lukeh/AppData/Local/Temp/opencode/gavn/min_red.swf
+[2m2026-11-27T01:18:03.526591Z[0m [32m INFO[0m [2mruffle_video_external::decoder::openh264[0m[2m:[0m Using OpenH264 at "C:\\Users\\lukeh\\AppData\\Local\\ruffle\\video\\openh264-2.7.0-win64.dll"
+[2m2026-11-27T01:18:03.579967Z[0m [32m INFO[0m [2mruffle_core::context[0m[2m:[0m Loaded SWF version 8, resolution 480x272 @ 0.09375 FPS

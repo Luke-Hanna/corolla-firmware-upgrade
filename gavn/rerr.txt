@@ -1,0 +1,7 @@
+error: unexpected argument '--log-level' found
+
+  tip: to pass '--log-level' as a value, use '-- --log-level'
+
+Usage: ruffle.exe --width <WIDTH> --height <HEIGHT> <FILE>
+
+For more information, try '--help'.
