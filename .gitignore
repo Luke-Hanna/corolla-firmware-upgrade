@@ -1,0 +1,39 @@
+# Large / binary firmware + tool artifacts (kept out of the repo)
+*.DAT
+*.DAT.*
+*.swf
+*.SWF
+*.exe
+*.dll
+*.zip
+*.jar
+*.wgl
+*.swc
+*.mp3
+*.pdf
+*.png
+*.bmp
+*.ico
+*.ttf
+*.sre
+*.nb0
+*.pyc
+__pycache__/
+
+# Working / extracted trees
+work/
+work2/
+clean/
+extract_*/
+mods_*/
+sdcard_backup/
+jre/
+ffdec/
+ruffle_win/
+usb/
+
+# OS / editor junk
+Thumbs.db
+.DS_Store
+desktop.ini
+*.bak

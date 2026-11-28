@@ -1,0 +1,17 @@
+[2m2026-11-27T01:19:20.575946Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Using preferred backend Vulkan
+[2m2026-11-27T01:19:20.621133Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Using graphics API vulkan on NVIDIA GeForce GTX 1660 SUPER (type: DiscreteGpu)
+[2m2026-11-27T01:19:20.622595Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Using surface format Rgba8Unorm
+[2m2026-11-27T01:19:20.845131Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK"), Name("Source Han Sans"), Name("WenQuanYi Zen Hei"), Name("Arial Unicode MS")] as Proportional: no unicode fonts found!
+[2m2026-11-27T01:19:20.845526Z[0m [32m INFO[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Opening file:///C:/Users/lukeh/AppData/Local/Temp/opencode/gavn/min_C.swf
+[2m2026-11-27T01:19:20.863625Z[0m [32m INFO[0m [2mruffle_video_external::decoder::openh264[0m[2m:[0m Using OpenH264 at "C:\\Users\\lukeh\\AppData\\Local\\ruffle\\video\\openh264-2.7.0-win64.dll"
+[2m2026-11-27T01:19:20.921242Z[0m [32m INFO[0m [2mruffle_core::context[0m[2m:[0m Loaded SWF version 8, resolution 480x272 @ 24 FPS
+[2m2026-11-27T01:19:20.952275Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952291Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m undefined
+[2m2026-11-27T01:19:20.952295Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952297Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952298Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952300Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952307Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952308Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952310Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow
+[2m2026-11-27T01:19:20.952311Z[0m [33m WARN[0m [2mruffle_core::avm1::runtime[0m[2m:[0m Avm1::pop: Stack underflow

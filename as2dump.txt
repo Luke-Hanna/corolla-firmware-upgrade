@@ -1,0 +1,1043 @@
+﻿\__Packages\mx.events\EventDispatcher
+\__Packages\mx.transitions\BroadcasterMX
+\__Packages\mx.transitions\Iris
+\__Packages\mx.transitions\OnEnterFrameBeacon
+\__Packages\mx.transitions\Transition
+\__Packages\mx.transitions\TransitionManager
+\__Packages\mx.transitions\Tween
+\__Packages\mx.transitions.easing\None
+\__Packages\mx.transitions.easing\Regular
+\__Packages\mx.transitions.easing\Strong
+\DefineSprite (chid: 5)\frame 1 - DoAction
+\DefineSprite (chid: 14, exp: "btn_VecType_mc")\frame 1 - DoAction
+\DefineSprite (chid: 23, exp: "btnCD01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 25)\frame 1 - DoAction
+\DefineSprite (chid: 28)\frame 1 - DoAction
+\DefineSprite (chid: 33)\frame 1 - DoAction
+\DefineSprite (chid: 40)\frame 1 - DoAction
+\DefineSprite (chid: 49)\frame 1 (name: "None") - DoAction
+\DefineSprite (chid: 53)\frame 1 - DoAction
+\DefineSprite (chid: 58)\frame 1 - DoAction
+\DefineSprite (chid: 83)\frame 1 - DoAction
+\DefineSprite (chid: 86)\frame 1 - DoAction
+\DefineSprite (chid: 135)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 184)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 233)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 282)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 331)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 380)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 381)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 390)\frame 1 - DoAction
+\DefineSprite (chid: 392)\frame 1 - DoAction
+\DefineSprite (chid: 397)\frame 1 - DoAction
+\DefineSprite (chid: 402)\frame 1 - DoAction
+\DefineSprite (chid: 405)\frame 1 - DoAction
+\DefineSprite (chid: 408)\frame 1 - DoAction
+\DefineSprite (chid: 414)\frame 1 - DoAction
+\DefineSprite (chid: 417)\frame 1 - DoAction
+\DefineSprite (chid: 422)\frame 1 (name: "None") - DoAction
+\DefineSprite (chid: 427)\frame 1 (name: "None") - DoAction
+\DefineSprite (chid: 434)\frame 1 (name: "None") - DoAction
+\DefineSprite (chid: 443)\frame 1 - DoAction
+\DefineSprite (chid: 448)\frame 1 - DoAction
+\DefineSprite (chid: 456)\frame 1 - DoAction
+\DefineSprite (chid: 459)\frame 1 - DoAction
+\DefineSprite (chid: 462)\frame 1 - DoAction
+\DefineSprite (chid: 465)\frame 1 - DoAction
+\DefineSprite (chid: 476)\frame 1 - DoAction
+\DefineSprite (chid: 485)\frame 1 - DoAction
+\DefineSprite (chid: 508)\frame 1 - DoAction
+\DefineSprite (chid: 511)\frame 1 - DoAction
+\DefineSprite (chid: 518)\frame 1 - DoAction
+\DefineSprite (chid: 523)\frame 1 - DoAction
+\DefineSprite (chid: 526)\frame 1 - DoAction
+\DefineSprite (chid: 539)\frame 1 - DoAction
+\DefineSprite (chid: 546)\frame 1 - DoAction
+\DefineSprite (chid: 556)\frame 1 - DoAction
+\DefineSprite (chid: 571)\frame 1 - DoAction
+\DefineSprite (chid: 579)\frame 1 - DoAction
+\DefineSprite (chid: 596)\frame 1 - DoAction
+\DefineSprite (chid: 599)\frame 1 - DoAction
+\DefineSprite (chid: 626)\frame 1 - DoAction
+\DefineSprite (chid: 638)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 645)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 652)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 659)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 666)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 673)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 680)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 681)\frame 1 (name: "NONE") - DoAction
+\DefineSprite (chid: 693)\frame 1 - DoAction
+\DefineSprite (chid: 701)\frame 1 - DoAction
+\DefineSprite (chid: 716)\frame 1 - DoAction
+\DefineSprite (chid: 717, exp: "Ons_Mc")\frame 1 (name: "AM") - DoAction
+\DefineSprite (chid: 717, exp: "Ons_Mc")\frame 15 (name: "FM(EU)2") - DoAction
+\DefineSprite (chid: 720)\frame 1 - DoAction
+\DefineSprite (chid: 780)\frame 1 - DoAction
+\DefineSprite (chid: 793)\frame 1 - DoAction
+\DefineSprite (chid: 794, exp: "bkm_mc")\frame 1 (name: "GUIDE_OFF") - DoAction
+\DefineSprite (chid: 795)\frame 1 - DoAction
+\DefineSprite (chid: 802, exp: "btn_prev_mc")\frame 1 - DoAction
+\DefineSprite (chid: 809, exp: "btn_next_mc")\frame 1 - DoAction
+\DefineSprite (chid: 810)\frame 1 - DoAction
+\DefineSprite (chid: 828)\frame 1 - DoAction
+\DefineSprite (chid: 835)\frame 1 - DoAction
+\DefineSprite (chid: 841)\frame 1 - DoAction
+\DefineSprite (chid: 853, exp: "btn_offhk_mc")\frame 1 - DoAction
+\DefineSprite (chid: 856)\frame 1 - DoAction
+\DefineSprite (chid: 864, exp: "btn_80x26_mc")\frame 1 - DoAction
+\DefineSprite (chid: 867)\frame 1 - DoAction
+\DefineSprite (chid: 875, exp: "btn_150x26_mc")\frame 1 - DoAction
+\DefineSprite (chid: 882, exp: "btn_140x40_mc")\frame 1 - DoAction
+\DefineSprite (chid: 908)\frame 1 - DoAction
+\DefineSprite (chid: 909, exp: "btn3_icon_mc")\frame 1 - DoAction
+\DefineSprite (chid: 912)\frame 1 - DoAction
+\DefineSprite (chid: 922, exp: "btn_210x40_mc")\frame 1 - DoAction
+\DefineSprite (chid: 926, exp: "btn2_icon_mc")\frame 1 - DoAction
+\DefineSprite (chid: 929)\frame 1 - DoAction
+\DefineSprite (chid: 939, exp: "btn_260x40_mc")\frame 1 - DoAction
+\DefineSprite (chid: 943, exp: "btn1_icon_mc")\frame 1 - DoAction
+\DefineSprite (chid: 957)\frame 1 - DoAction
+\DefineSprite (chid: 960, exp: "blk_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1004, exp: "spc_cau_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1013, exp: "btn_fm01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1022, exp: "btn_fm_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1031, exp: "btn_am01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1040, exp: "btn_am_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1049, exp: "btn_phone12_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1058, exp: "btn_phone11_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1067, exp: "btn_phone10_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1076, exp: "btn_phone09_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1085, exp: "btn_phone08_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1094, exp: "btn_phone07_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1103, exp: "btn_phone06_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1112, exp: "btn_phone05_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1121, exp: "btn_phone04_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1130, exp: "btn_phone03_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1139, exp: "btn_phone02_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1148, exp: "btn_phone01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1157, exp: "btn_phone_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1169)\frame 1 - DoAction
+\DefineSprite (chid: 1172)\frame 1 - DoAction
+\DefineSprite (chid: 1175)\frame 1 - DoAction
+\DefineSprite (chid: 1178)\frame 1 - DoAction
+\DefineSprite (chid: 1191)\frame 1 - DoAction
+\DefineSprite (chid: 1202)\frame 1 - DoAction
+\DefineSprite (chid: 1214)\frame 1 - DoAction
+\DefineSprite (chid: 1223)\frame 1 - DoAction
+\DefineSprite (chid: 1228)\frame 1 - DoAction
+\DefineSprite (chid: 1230)\frame 1 - DoAction
+\DefineSprite (chid: 1231, exp: "pic_ntsc_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1232)\frame 1 - DoAction
+\DefineSprite (chid: 1239, exp: "pic_rgb_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1241, exp: "btn_day_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1242, exp: "SkinChg_dn_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1244, exp: "btn_ngt_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1250)\frame 1 - DoAction
+\DefineSprite (chid: 1274)\frame 1 - DoAction
+\DefineSprite (chid: 1279)\frame 1 - DoAction
+\DefineSprite (chid: 1284, exp: "drw_tim_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1289)\frame 1 - DoAction
+\DefineSprite (chid: 1291)\frame 1 - DoAction
+\DefineSprite (chid: 1293)\frame 1 - DoAction
+\DefineSprite (chid: 1295)\frame 1 - DoAction
+\DefineSprite (chid: 1298)\frame 1 - DoAction
+\DefineSprite (chid: 1300)\frame 1 - DoAction
+\DefineSprite (chid: 1302)\frame 1 - DoAction
+\DefineSprite (chid: 1304)\frame 1 - DoAction
+\DefineSprite (chid: 1306)\frame 1 - DoAction
+\DefineSprite (chid: 1308)\frame 1 - DoAction
+\DefineSprite (chid: 1311)\frame 1 - DoAction
+\DefineSprite (chid: 1313)\frame 1 - DoAction
+\DefineSprite (chid: 1315)\frame 1 - DoAction
+\DefineSprite (chid: 1317)\frame 1 - DoAction
+\DefineSprite (chid: 1319)\frame 1 - DoAction
+\DefineSprite (chid: 1321)\frame 1 - DoAction
+\DefineSprite (chid: 1323)\frame 1 - DoAction
+\DefineSprite (chid: 1325)\frame 1 - DoAction
+\DefineSprite (chid: 1328)\frame 1 - DoAction
+\DefineSprite (chid: 1330)\frame 1 - DoAction
+\DefineSprite (chid: 1332)\frame 1 - DoAction
+\DefineSprite (chid: 1334)\frame 1 - DoAction
+\DefineSprite (chid: 1336)\frame 1 - DoAction
+\DefineSprite (chid: 1338)\frame 1 - DoAction
+\DefineSprite (chid: 1340)\frame 1 - DoAction
+\DefineSprite (chid: 1342)\frame 1 - DoAction
+\DefineSprite (chid: 1345)\frame 1 - DoAction
+\DefineSprite (chid: 1347)\frame 1 - DoAction
+\DefineSprite (chid: 1349)\frame 1 - DoAction
+\DefineSprite (chid: 1351)\frame 1 - DoAction
+\DefineSprite (chid: 1353)\frame 1 - DoAction
+\DefineSprite (chid: 1355)\frame 1 - DoAction
+\DefineSprite (chid: 1357)\frame 1 - DoAction
+\DefineSprite (chid: 1359)\frame 1 - DoAction
+\DefineSprite (chid: 1361, exp: "dbg_mc")\frame 1\DoAction
+\DefineSprite (chid: 1361, exp: "dbg_mc")\frame 1\DoAction_2
+\DefineSprite (chid: 1361, exp: "dbg_mc")\frame 2 - DoAction
+\DefineSprite (chid: 1361, exp: "dbg_mc")\frame 3 - DoAction
+\DefineSprite (chid: 1361, exp: "dbg_mc")\frame 4 - DoAction
+\DefineSprite (chid: 1363, exp: "map_cod_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1370, exp: "btnIPod_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1379, exp: "btnDisc09_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1388, exp: "btnDisc08_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1397, exp: "btnDisc07_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1406, exp: "btnDisc06_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1415, exp: "btnDisc05_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1424, exp: "btnDisc04_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1433, exp: "btnDisc03_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1442, exp: "btnDisc02_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1451, exp: "btnDisc01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1460, exp: "btnDisc_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1461, exp: "btnMP3WMA_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1470, exp: "btnUSB01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1479, exp: "btnUSB_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1480, exp: "btnTV_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1489, exp: "btnInfo03_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1498, exp: "btnInfo02_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1507, exp: "btnInfo01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1516, exp: "btnInfo_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1523, exp: "btnBT_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1532, exp: "btnAVIN02_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1541, exp: "btnAVIN01_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1550, exp: "btnAVIN_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1559, exp: "btnAUX_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1568, exp: "btnSAT_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1577, exp: "btnDAB_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1586, exp: "btnDVD_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1587, exp: "btnDivX_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1596, exp: "btnCD_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1606, exp: "btn_title_mc")\frame 1 - DoAction
+\DefineSprite (chid: 1611)\frame 1 - DoAction
+\DefineSprite (chid: 1614)\frame 1 - DoAction
+\DefineSprite (chid: 1617)\frame 1 - DoAction
+\DefineSprite (chid: 1620)\frame 1 - DoAction
+\DefineSprite (chid: 1630)\frame 1 - DoAction
+\DefineSprite (chid: 1638)\frame 1 - DoAction
+\DefineSprite (chid: 1649)\frame 1 - DoAction
+\DefineSprite (chid: 1652)\frame 1 - DoAction
+\DefineSprite (chid: 1662)\frame 1 - DoAction
+\DefineSprite (chid: 1668)\frame 1 - DoAction
+\DefineSprite (chid: 1675)\frame 1 - DoAction
+\DefineSprite (chid: 1687)\frame 1 - DoAction
+\DefineSprite (chid: 1696)\frame 1 - DoAction
+\DefineSprite (chid: 1699)\frame 1 - DoAction
+\DefineSprite (chid: 1702)\frame 1 - DoAction
+\DefineSprite (chid: 1712)\frame 1 - DoAction
+\DefineSprite (chid: 1713)\frame 1 - DoAction
+\DefineSprite (chid: 1716)\frame 1 - DoAction
+\DefineSprite (chid: 1720)\frame 1 - DoAction
+\DefineSprite (chid: 1723)\frame 1 - DoAction
+\DefineSprite (chid: 1728)\frame 1 - DoAction
+\DefineSprite (chid: 1735)\frame 1 - DoAction
+\DefineSprite (chid: 1739)\frame 1 - DoAction
+\DefineSprite (chid: 1742)\frame 1 - DoAction
+\DefineSprite (chid: 1746)\frame 1 - DoAction
+\DefineSprite (chid: 1750)\frame 1 - DoAction
+\DefineSprite (chid: 1752)\frame 1 - DoAction
+\DefineSprite (chid: 1755)\frame 1 - DoAction
+\DefineSprite (chid: 1756)\frame 1 - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 1 (name: "MAIN_MENU")\DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 1 (name: "MAIN_MENU")\DoAction_2
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 2 (name: "HELP")\DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 2 (name: "HELP")\DoAction_2
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 3 (name: "SEARCH_ARTIST")\DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 3 (name: "SEARCH_ARTIST")\DoAction_2
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 4 (name: "SEARCH_ALBUM") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 5 (name: "SEARCH_GENRE") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 6 (name: "SEARCH_PLAYLIST") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 7 (name: "SEARCH_SONG") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 8 (name: "SEARCH_FOLDER") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 9 (name: "PHONE_MENU") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 10 (name: "LOCATION_CHOICE") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 11 (name: "CALLING") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 12 (name: "LIST_CHOICE") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 13 (name: "SPEED_DIAL") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 14 (name: "HISTORY_INCALL") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 15 (name: "HISTORY_OUTCALL") - DoAction
+\DefineSprite (chid: 1758, exp: "Voi_All_Mc")\frame 16 (name: "DIAL") - DoAction
+\DefineSprite (chid: 1761)\frame 1 - DoAction
+\DefineSprite (chid: 1764)\frame 1 - DoAction
+\DefineSprite (chid: 1765)\frame 1 - DoAction
+\DefineSprite (chid: 1768)\frame 1 - DoAction
+\DefineSprite (chid: 1771)\frame 1 - DoAction
+\DefineSprite (chid: 1779)\frame 1 - DoAction
+\DefineSprite (chid: 1788)\frame 1 - DoAction
+\DefineSprite (chid: 1797)\frame 1 - DoAction
+\DefineSprite (chid: 1805)\frame 1 - DoAction
+\DefineSprite (chid: 1822)\frame 1 - DoAction
+\DefineSprite (chid: 1834)\frame 1 - DoAction
+\DefineSprite (chid: 1835)\frame 1 - DoAction
+\DefineSprite (chid: 1841)\frame 1 - DoAction
+\DefineSprite (chid: 1842)\frame 1 - DoAction
+\DefineSprite (chid: 1850)\frame 1 - DoAction
+\DefineSprite (chid: 1853)\frame 1 - DoAction
+\DefineSprite (chid: 1861)\frame 1 - DoAction
+\DefineSprite (chid: 1873)\frame 1 - DoAction
+\DefineSprite (chid: 1882)\frame 1 - DoAction
+\DefineSprite (chid: 1887)\frame 1 - DoAction
+\DefineSprite (chid: 1892)\frame 1 - DoAction
+\DefineSprite (chid: 1900)\frame 1 - DoAction
+\DefineSprite (chid: 1909)\frame 1 - DoAction
+\DefineSprite (chid: 1912)\frame 1 - DoAction
+\DefineSprite (chid: 1912)\frame 2 - DoAction
+\DefineSprite (chid: 1922)\frame 1 - DoAction
+\DefineSprite (chid: 1923)\frame 1 - DoAction
+\DefineSprite (chid: 1924, exp: "Pct_All_Mc")\frame 1 (name: "PIC_FULL")\DoAction
+\DefineSprite (chid: 1924, exp: "Pct_All_Mc")\frame 1 (name: "PIC_FULL")\DoAction_2
+\DefineSprite (chid: 1924, exp: "Pct_All_Mc")\frame 2 (name: "PIC_CTRL") - DoAction
+\DefineSprite (chid: 1924, exp: "Pct_All_Mc")\frame 3 (name: "PIC_MENU") - DoAction
+\DefineSprite (chid: 1924, exp: "Pct_All_Mc")\frame 4 (name: "PIC_SLIDE") - DoAction
+\DefineSprite (chid: 1924, exp: "Pct_All_Mc")\frame 5 (name: "PIC_LIST") - DoAction
+\DefineSprite (chid: 1925)\frame 1 - DoAction
+\DefineSprite (chid: 1930)\frame 1 - DoAction
+\DefineSprite (chid: 1940)\frame 1 - DoAction
+\DefineSprite (chid: 1942)\frame 1 - DoAction
+\DefineSprite (chid: 1950)\frame 1 - DoAction
+\DefineSprite (chid: 1955)\frame 1 - DoAction
+\DefineSprite (chid: 1958)\frame 1 - DoAction
+\DefineSprite (chid: 1966)\frame 1 - DoAction
+\DefineSprite (chid: 1974)\frame 1 - DoAction
+\DefineSprite (chid: 1977)\frame 1 - DoAction
+\DefineSprite (chid: 1980)\frame 1 - DoAction
+\DefineSprite (chid: 1983)\frame 1 - DoAction
+\DefineSprite (chid: 1984, exp: "Bta_Setting_Mc")\frame 1 (name: "AU_TOP") - DoAction
+\DefineSprite (chid: 1984, exp: "Bta_Setting_Mc")\frame 2 (name: "AU_SEL") - DoAction
+\DefineSprite (chid: 1988)\frame 1 - DoAction
+\DefineSprite (chid: 1996)\frame 1 - DoAction
+\DefineSprite (chid: 1999)\frame 1 - DoAction
+\DefineSprite (chid: 2003)\frame 1 - DoAction
+\DefineSprite (chid: 2012)\frame 1 - DoAction
+\DefineSprite (chid: 2017)\frame 1 - DoAction
+\DefineSprite (chid: 2020)\frame 1 - DoAction
+\DefineSprite (chid: 2023)\frame 1 - DoAction
+\DefineSprite (chid: 2026)\frame 1 - DoAction
+\DefineSprite (chid: 2035)\frame 1 - DoAction
+\DefineSprite (chid: 2043)\frame 1 - DoAction
+\DefineSprite (chid: 2044, exp: "Xm_Setting_Mc")\frame 1 (name: "XM_SET_TOP")\DoAction
+\DefineSprite (chid: 2044, exp: "Xm_Setting_Mc")\frame 1 (name: "XM_SET_TOP")\DoAction_2
+\DefineSprite (chid: 2044, exp: "Xm_Setting_Mc")\frame 2 (name: "XM_SET_PARLOCKCODE1") - DoAction
+\DefineSprite (chid: 2044, exp: "Xm_Setting_Mc")\frame 3 (name: "XM_SET_PARLOCKCODE2") - DoAction
+\DefineSprite (chid: 2044, exp: "Xm_Setting_Mc")\frame 4 (name: "XM_SET_PARLOCKCHNSELECT") - DoAction
+\DefineSprite (chid: 2057, exp: "btn_security_mc")\frame 1 - DoAction
+\DefineSprite (chid: 2057, exp: "btn_security_mc")\frame 2 - DoAction
+\DefineSprite (chid: 2057, exp: "btn_security_mc")\frame 3 - DoAction
+\DefineSprite (chid: 2057, exp: "btn_security_mc")\frame 4 - DoAction
+\DefineSprite (chid: 2066)\frame 1 - DoAction
+\DefineSprite (chid: 2067, exp: "Mp3_Setting_Mc")\frame 1 - DoAction
+\DefineSprite (chid: 2073, exp: "Cd_Setting_Mc")\frame 1 - DoAction
+\DefineSprite (chid: 2083, exp: "Fme_Setting_Mc")\frame 1 (name: "FMESET_SETTING") - DoAction
+\DefineSprite (chid: 2083, exp: "Fme_Setting_Mc")\frame 2 (name: "FMESET_TEXT") - DoAction
+\DefineSprite (chid: 2091, exp: "Fm_Setting_Mc")\frame 1 (name: "FM_SET")\DoAction
+\DefineSprite (chid: 2091, exp: "Fm_Setting_Mc")\frame 1 (name: "FM_SET")\DoAction_2
+\DefineSprite (chid: 2091, exp: "Fm_Setting_Mc")\frame 2 (name: "FM_CON")\DoAction
+\DefineSprite (chid: 2091, exp: "Fm_Setting_Mc")\frame 2 (name: "FM_CON")\DoAction_2
+\DefineSprite (chid: 2096)\frame 1 - DoAction
+\DefineSprite (chid: 2100, exp: "Am_Setting_Mc")\frame 1 (name: "AM_SET")\DoAction
+\DefineSprite (chid: 2100, exp: "Am_Setting_Mc")\frame 1 (name: "AM_SET")\DoAction_2
+\DefineSprite (chid: 2100, exp: "Am_Setting_Mc")\frame 2 (name: "AM_CON") - DoAction
+\DefineSprite (chid: 2118)\frame 1 - DoAction
+\DefineSprite (chid: 2119, exp: "All_HfCon_Mc")\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 2128)\frame 1 - DoAction
+\DefineSprite (chid: 2129)\frame 1 - DoAction
+\DefineSprite (chid: 2134)\frame 1 - DoAction
+\DefineSprite (chid: 2138)\frame 1 - DoAction
+\DefineSprite (chid: 2141)\frame 1 - DoAction
+\DefineSprite (chid: 2144)\frame 1 - DoAction
+\DefineSprite (chid: 2175)\frame 1 (name: "NON") - DoAction
+\DefineSprite (chid: 2198)\frame 1 - DoAction
+\DefineSprite (chid: 2201)\frame 1 - DoAction
+\DefineSprite (chid: 2206)\frame 1 - DoAction
+\DefineSprite (chid: 2207)\frame 1 - DoAction
+\DefineSprite (chid: 2210)\frame 1 - DoAction
+\DefineSprite (chid: 2218)\frame 1 - DoAction
+\DefineSprite (chid: 2223)\frame 1 - DoAction
+\DefineSprite (chid: 2232)\frame 1 - DoAction
+\DefineSprite (chid: 2241)\frame 1 - DoAction
+\DefineSprite (chid: 2246)\frame 1 - DoAction
+\DefineSprite (chid: 2254)\frame 1 - DoAction
+\DefineSprite (chid: 2257)\frame 1 - DoAction
+\DefineSprite (chid: 2258)\frame 1\DoAction
+\DefineSprite (chid: 2258)\frame 1\DoAction_2
+\DefineSprite (chid: 2269)\frame 1 - DoAction
+\DefineSprite (chid: 2275)\frame 1 - DoAction
+\DefineSprite (chid: 2288)\frame 1 - DoAction
+\DefineSprite (chid: 2297)\frame 1 - DoAction
+\DefineSprite (chid: 2305)\frame 1 - DoAction
+\DefineSprite (chid: 2306)\frame 1 - DoAction
+\DefineSprite (chid: 2309)\frame 1 - DoAction
+\DefineSprite (chid: 2310)\frame 1 - DoAction
+\DefineSprite (chid: 2311)\frame 1 - DoAction
+\DefineSprite (chid: 2321)\frame 1 - DoAction
+\DefineSprite (chid: 2326)\frame 1 - DoAction
+\DefineSprite (chid: 2335)\frame 1 - DoAction
+\DefineSprite (chid: 2343)\frame 1 (name: "Am")\DoAction
+\DefineSprite (chid: 2343)\frame 1 (name: "Am")\DoAction_2
+\DefineSprite (chid: 2343)\frame 1 (name: "Am")\DoAction_3
+\DefineSprite (chid: 2343)\frame 2 (name: "Fm") - DoAction
+\DefineSprite (chid: 2343)\frame 3 (name: "Fm Europe") - DoAction
+\DefineSprite (chid: 2343)\frame 4 (name: "Xm") - DoAction
+\DefineSprite (chid: 2343)\frame 5 (name: "DAB") - DoAction
+\DefineSprite (chid: 2343)\frame 6 (name: "Cd") - DoAction
+\DefineSprite (chid: 2343)\frame 7 (name: "Mp3") - DoAction
+\DefineSprite (chid: 2343)\frame 8 (name: "DVD") - DoAction
+\DefineSprite (chid: 2343)\frame 9 (name: "DIVX") - DoAction
+\DefineSprite (chid: 2343)\frame 10 (name: "Usb") - DoAction
+\DefineSprite (chid: 2343)\frame 12 (name: "iPod") - DoAction
+\DefineSprite (chid: 2343)\frame 14 (name: "Bluetooth Audio") - DoAction
+\DefineSprite (chid: 2343)\frame 15 (name: "External") - DoAction
+\DefineSprite (chid: 2343)\frame 16 (name: "TV") - DoAction
+\DefineSprite (chid: 2343)\frame 17 (name: "Bluetooth Handsfree") - DoAction
+\DefineSprite (chid: 2343)\frame 18 (name: "Bluetooth Handsfree Split") - DoAction
+\DefineSprite (chid: 2343)\frame 19 (name: "Bluetooth Tab") - DoAction
+\DefineSprite (chid: 2343)\frame 20 (name: "Audio Off") - DoAction
+\DefineSprite (chid: 2345)\frame 1 - DoAction
+\DefineSprite (chid: 2348)\frame 1 - DoAction
+\DefineSprite (chid: 2349)\frame 1 - DoAction
+\DefineSprite (chid: 2358)\frame 1 - DoAction
+\DefineSprite (chid: 2366)\frame 1 - DoAction
+\DefineSprite (chid: 2368)\frame 1 - DoAction
+\DefineSprite (chid: 2373)\frame 1 - DoAction
+\DefineSprite (chid: 2378)\frame 1 - DoAction
+\DefineSprite (chid: 2390)\frame 1 - DoAction
+\DefineSprite (chid: 2410)\frame 1 - DoAction
+\DefineSprite (chid: 2411)\frame 1 (name: "AM_PRESET")\DoAction
+\DefineSprite (chid: 2411)\frame 1 (name: "AM_PRESET")\DoAction_2
+\DefineSprite (chid: 2411)\frame 2 (name: "AM_TITLE") - DoAction
+\DefineSprite (chid: 2425)\frame 1 (name: "FM_PRESET")\DoAction
+\DefineSprite (chid: 2425)\frame 1 (name: "FM_PRESET")\DoAction_2
+\DefineSprite (chid: 2425)\frame 2 (name: "FM_TITLE") - DoAction
+\DefineSprite (chid: 2428)\frame 1 - DoAction
+\DefineSprite (chid: 2431)\frame 1 - DoAction
+\DefineSprite (chid: 2439)\frame 1 - DoAction
+\DefineSprite (chid: 2441)\frame 1 - DoAction
+\DefineSprite (chid: 2442)\frame 1 - DoAction
+\DefineSprite (chid: 2444)\frame 1 - DoAction
+\DefineSprite (chid: 2445)\frame 1 (name: "FME_TOP") - DoAction
+\DefineSprite (chid: 2445)\frame 2 (name: "FME_LIST") - DoAction
+\DefineSprite (chid: 2449)\frame 1 - DoAction
+\DefineSprite (chid: 2451)\frame 1 - DoAction
+\DefineSprite (chid: 2453)\frame 1 - DoAction
+\DefineSprite (chid: 2456)\frame 1 - DoAction
+\DefineSprite (chid: 2462)\frame 1 - DoAction
+\DefineSprite (chid: 2466)\frame 1 - DoAction
+\DefineSprite (chid: 2469)\frame 1 - DoAction
+\DefineSprite (chid: 2472)\frame 1 - DoAction
+\DefineSprite (chid: 2473)\frame 1 - DoAction
+\DefineSprite (chid: 2479)\frame 1 - DoAction
+\DefineSprite (chid: 2480)\frame 1 - DoAction
+\DefineSprite (chid: 2483)\frame 1 - DoAction
+\DefineSprite (chid: 2484)\frame 1 (name: "CD_TITLE")\DoAction
+\DefineSprite (chid: 2484)\frame 1 (name: "CD_TITLE")\DoAction_2
+\DefineSprite (chid: 2484)\frame 2 (name: "CD_LIST")\DoAction
+\DefineSprite (chid: 2484)\frame 2 (name: "CD_LIST")\DoAction_2
+\DefineSprite (chid: 2490)\frame 1 - DoAction
+\DefineSprite (chid: 2491)\frame 1 - DoAction
+\DefineSprite (chid: 2492)\frame 1 (name: "MP3_TOP")\DoAction
+\DefineSprite (chid: 2492)\frame 1 (name: "MP3_TOP")\DoAction_2
+\DefineSprite (chid: 2492)\frame 2 (name: "MP3_LIST") - DoAction
+\DefineSprite (chid: 2497)\frame 1 - DoAction
+\DefineSprite (chid: 2502)\frame 1 - DoAction
+\DefineSprite (chid: 2503)\frame 1 - DoAction
+\DefineSprite (chid: 2506)\frame 1 - DoAction
+\DefineSprite (chid: 2515)\frame 1 - DoAction
+\DefineSprite (chid: 2517)\frame 1 - DoAction
+\DefineSprite (chid: 2520)\frame 1 - DoAction
+\DefineSprite (chid: 2525)\frame 1 - DoAction
+\DefineSprite (chid: 2535)\frame 1 - DoAction
+\DefineSprite (chid: 2542)\frame 1 - DoAction
+\DefineSprite (chid: 2549)\frame 1 - DoAction
+\DefineSprite (chid: 2550)\frame 1 - DoAction
+\DefineSprite (chid: 2559)\frame 1 - DoAction
+\DefineSprite (chid: 2571)\frame 1 - DoAction
+\DefineSprite (chid: 2580)\frame 1 - DoAction
+\DefineSprite (chid: 2589)\frame 1 - DoAction
+\DefineSprite (chid: 2590)\frame 1 - DoAction
+\DefineSprite (chid: 2593)\frame 1 - DoAction
+\DefineSprite (chid: 2599)\frame 1 - DoAction
+\DefineSprite (chid: 2602)\frame 1 - DoAction
+\DefineSprite (chid: 2605)\frame 1 - DoAction
+\DefineSprite (chid: 2606)\frame 1 - DoAction
+\DefineSprite (chid: 2611)\frame 1 - DoAction
+\DefineSprite (chid: 2619)\frame 1 - DoAction
+\DefineSprite (chid: 2624)\frame 1 - DoAction
+\DefineSprite (chid: 2629)\frame 1 - DoAction
+\DefineSprite (chid: 2630)\frame 1 - DoAction
+\DefineSprite (chid: 2634)\frame 1 - DoAction
+\DefineSprite (chid: 2635)\frame 1 - DoAction
+\DefineSprite (chid: 2636)\frame 1 (name: "MUSIC_TOP")\DoAction
+\DefineSprite (chid: 2636)\frame 1 (name: "MUSIC_TOP")\DoAction_2
+\DefineSprite (chid: 2636)\frame 2 (name: "MUSIC_TAB") - DoAction
+\DefineSprite (chid: 2642)\frame 1 (name: "BAS1")\DoAction
+\DefineSprite (chid: 2642)\frame 1 (name: "BAS1")\DoAction_2
+\DefineSprite (chid: 2647)\frame 1 - DoAction
+\DefineSprite (chid: 2652)\frame 1 - DoAction
+\DefineSprite (chid: 2660)\frame 1 - DoAction
+\DefineSprite (chid: 2665)\frame 1 - DoAction
+\DefineSprite (chid: 2670)\frame 1 - DoAction
+\DefineSprite (chid: 2671)\frame 1 - DoAction
+\DefineSprite (chid: 2674)\frame 1 - DoAction
+\DefineSprite (chid: 2680)\frame 1 - DoAction
+\DefineSprite (chid: 2683)\frame 1 - DoAction
+\DefineSprite (chid: 2686)\frame 1 - DoAction
+\DefineSprite (chid: 2687)\frame 1 - DoAction
+\DefineSprite (chid: 2690)\frame 1 - DoAction
+\DefineSprite (chid: 2696)\frame 1 - DoAction
+\DefineSprite (chid: 2699)\frame 1 - DoAction
+\DefineSprite (chid: 2702)\frame 1 - DoAction
+\DefineSprite (chid: 2703)\frame 1 - DoAction
+\DefineSprite (chid: 2704)\frame 1 - DoAction
+\DefineSprite (chid: 2705)\frame 1 (name: "VIDEO_TOP") - DoAction
+\DefineSprite (chid: 2705)\frame 2 (name: "VIDEO_TAB") - DoAction
+\DefineSprite (chid: 2710)\frame 1 - DoAction
+\DefineSprite (chid: 2723)\frame 1 - DoAction
+\DefineSprite (chid: 2733)\frame 1 - DoAction
+\DefineSprite (chid: 2743)\frame 1 - DoAction
+\DefineSprite (chid: 2744)\frame 1 (name: "IPV_SET_TOP")\DoAction
+\DefineSprite (chid: 2744)\frame 1 (name: "IPV_SET_TOP")\DoAction_2
+\DefineSprite (chid: 2744)\frame 2 (name: "IPV_SET_ASPECT")\DoAction
+\DefineSprite (chid: 2744)\frame 2 (name: "IPV_SET_ASPECT")\DoAction_2
+\DefineSprite (chid: 2752)\frame 1 - DoAction
+\DefineSprite (chid: 2755)\frame 1 (name: "MUSIC_TOP")\DoAction
+\DefineSprite (chid: 2755)\frame 1 (name: "MUSIC_TOP")\DoAction_2
+\DefineSprite (chid: 2755)\frame 2 (name: "MUSIC_LIST") - DoAction
+\DefineSprite (chid: 2760)\frame 1 (name: "MUSIC_SETTING")\DoAction
+\DefineSprite (chid: 2760)\frame 1 (name: "MUSIC_SETTING")\DoAction_2
+\DefineSprite (chid: 2765)\frame 1 (name: "VIDEO_TOP") - DoAction
+\DefineSprite (chid: 2765)\frame 2 (name: "VIDEO_LIST") - DoAction
+\DefineSprite (chid: 2769)\frame 1 - DoAction
+\DefineSprite (chid: 2773)\frame 1 - DoAction
+\DefineSprite (chid: 2791)\frame 1 - DoAction
+\DefineSprite (chid: 2792)\frame 1 (name: "VIDEO_SETTING")\DoAction
+\DefineSprite (chid: 2792)\frame 1 (name: "VIDEO_SETTING")\DoAction_2
+\DefineSprite (chid: 2792)\frame 2 (name: "VIDEO_SOUND") - DoAction
+\DefineSprite (chid: 2792)\frame 3 (name: "VIDEO_LANG") - DoAction
+\DefineSprite (chid: 2792)\frame 4 (name: "VIDEO_SIZE") - DoAction
+\DefineSprite (chid: 2793)\frame 1 - DoAction
+\DefineSprite (chid: 2796)\frame 1 - DoAction
+\DefineSprite (chid: 2797)\frame 1 - DoAction
+\DefineSprite (chid: 2807)\frame 1 - DoAction
+\DefineSprite (chid: 2807)\frame 2 - DoAction
+\DefineSprite (chid: 2807)\frame 3 - DoAction
+\DefineSprite (chid: 2807)\frame 4 - DoAction
+\DefineSprite (chid: 2817)\frame 1 - DoAction
+\DefineSprite (chid: 2817)\frame 2 - DoAction
+\DefineSprite (chid: 2817)\frame 3 - DoAction
+\DefineSprite (chid: 2817)\frame 4 - DoAction
+\DefineSprite (chid: 2829)\frame 1 - DoAction
+\DefineSprite (chid: 2829)\frame 2 - DoAction
+\DefineSprite (chid: 2829)\frame 3 - DoAction
+\DefineSprite (chid: 2829)\frame 4 - DoAction
+\DefineSprite (chid: 2839)\frame 1 - DoAction
+\DefineSprite (chid: 2839)\frame 2 - DoAction
+\DefineSprite (chid: 2839)\frame 3 - DoAction
+\DefineSprite (chid: 2839)\frame 4 - DoAction
+\DefineSprite (chid: 2849)\frame 1 - DoAction
+\DefineSprite (chid: 2849)\frame 2 - DoAction
+\DefineSprite (chid: 2849)\frame 3 - DoAction
+\DefineSprite (chid: 2849)\frame 4 - DoAction
+\DefineSprite (chid: 2859)\frame 1 - DoAction
+\DefineSprite (chid: 2859)\frame 2 - DoAction
+\DefineSprite (chid: 2859)\frame 3 - DoAction
+\DefineSprite (chid: 2859)\frame 4 - DoAction
+\DefineSprite (chid: 2860)\frame 1 - DoAction
+\DefineSprite (chid: 2864)\frame 1 - DoAction
+\DefineSprite (chid: 2865)\frame 1 - DoAction
+\DefineSprite (chid: 2866)\frame 1 - DoAction
+\DefineSprite (chid: 2869)\frame 1 - DoAction
+\DefineSprite (chid: 2872)\frame 1 - DoAction
+\DefineSprite (chid: 2875)\frame 1 - DoAction
+\DefineSprite (chid: 2876)\frame 1 - DoAction
+\DefineSprite (chid: 2890)\frame 1 - DoAction
+\DefineSprite (chid: 2892)\frame 1 - DoAction
+\DefineSprite (chid: 2904)\frame 1 - DoAction
+\DefineSprite (chid: 2904)\frame 2 - DoAction
+\DefineSprite (chid: 2904)\frame 3 - DoAction
+\DefineSprite (chid: 2904)\frame 4 - DoAction
+\DefineSprite (chid: 2913)\frame 1 - DoAction
+\DefineSprite (chid: 2913)\frame 2 - DoAction
+\DefineSprite (chid: 2913)\frame 3 - DoAction
+\DefineSprite (chid: 2913)\frame 4 - DoAction
+\DefineSprite (chid: 2922)\frame 1 - DoAction
+\DefineSprite (chid: 2922)\frame 2 - DoAction
+\DefineSprite (chid: 2922)\frame 3 - DoAction
+\DefineSprite (chid: 2922)\frame 4 - DoAction
+\DefineSprite (chid: 2931)\frame 1 - DoAction
+\DefineSprite (chid: 2931)\frame 2 - DoAction
+\DefineSprite (chid: 2931)\frame 3 - DoAction
+\DefineSprite (chid: 2931)\frame 4 - DoAction
+\DefineSprite (chid: 2939)\frame 1 - DoAction
+\DefineSprite (chid: 2947)\frame 1 - DoAction
+\DefineSprite (chid: 2948)\frame 1 - DoAction
+\DefineSprite (chid: 2949)\frame 1 - DoAction
+\DefineSprite (chid: 2965)\frame 1 - DoAction
+\DefineSprite (chid: 2968)\frame 1 - DoAction
+\DefineSprite (chid: 2978)\frame 1 - DoAction
+\DefineSprite (chid: 3005)\frame 1 - DoAction
+\DefineSprite (chid: 3014)\frame 1 - DoAction
+\DefineSprite (chid: 3017)\frame 1 - DoAction
+\DefineSprite (chid: 3026)\frame 1 - DoAction
+\DefineSprite (chid: 3041)\frame 1 - DoAction
+\DefineSprite (chid: 3042)\frame 1 - DoAction
+\DefineSprite (chid: 3048)\frame 1 - DoAction
+\DefineSprite (chid: 3049)\frame 1 - DoAction
+\DefineSprite (chid: 3056)\frame 1 - DoAction
+\DefineSprite (chid: 3061)\frame 1 - DoAction
+\DefineSprite (chid: 3079)\frame 1 - DoAction
+\DefineSprite (chid: 3082)\frame 1 - DoAction
+\DefineSprite (chid: 3091)\frame 1 - DoAction
+\DefineSprite (chid: 3106)\frame 1 - DoAction
+\DefineSprite (chid: 3109)\frame 1 - DoAction
+\DefineSprite (chid: 3133)\frame 1 - DoAction
+\DefineSprite (chid: 3149)\frame 1 - DoAction
+\DefineSprite (chid: 3149)\frame 2 - DoAction
+\DefineSprite (chid: 3149)\frame 3 - DoAction
+\DefineSprite (chid: 3149)\frame 4 - DoAction
+\DefineSprite (chid: 3161)\frame 1 - DoAction
+\DefineSprite (chid: 3161)\frame 2 - DoAction
+\DefineSprite (chid: 3161)\frame 3 - DoAction
+\DefineSprite (chid: 3161)\frame 4 - DoAction
+\DefineSprite (chid: 3173)\frame 1 - DoAction
+\DefineSprite (chid: 3173)\frame 2 - DoAction
+\DefineSprite (chid: 3173)\frame 3 - DoAction
+\DefineSprite (chid: 3173)\frame 4 - DoAction
+\DefineSprite (chid: 3185)\frame 1 - DoAction
+\DefineSprite (chid: 3185)\frame 2 - DoAction
+\DefineSprite (chid: 3185)\frame 3 - DoAction
+\DefineSprite (chid: 3185)\frame 4 - DoAction
+\DefineSprite (chid: 3198)\frame 1 - DoAction
+\DefineSprite (chid: 3198)\frame 2 - DoAction
+\DefineSprite (chid: 3198)\frame 3 - DoAction
+\DefineSprite (chid: 3198)\frame 4 - DoAction
+\DefineSprite (chid: 3213)\frame 1 (name: "INFO_SETTING_PAGONE")\DoAction
+\DefineSprite (chid: 3213)\frame 1 (name: "INFO_SETTING_PAGONE")\DoAction_2
+\DefineSprite (chid: 3213)\frame 2 (name: "INFO_SETTING_PAGTWO")\DoAction
+\DefineSprite (chid: 3213)\frame 2 (name: "INFO_SETTING_PAGTWO")\DoAction_2
+\DefineSprite (chid: 3213)\frame 3 (name: "INFO_SETTING_PAGTRD")\DoAction
+\DefineSprite (chid: 3213)\frame 3 (name: "INFO_SETTING_PAGTRD")\DoAction_2
+\DefineSprite (chid: 3213)\frame 4 (name: "INFO_VIEW_SETTING") - DoAction
+\DefineSprite (chid: 3213)\frame 5 (name: "INFO_DIVX_SET_UP_PGONE") - DoAction
+\DefineSprite (chid: 3213)\frame 6 (name: "INFO_DIVX_SET_UP_PGTWO") - DoAction
+\DefineSprite (chid: 3213)\frame 7 (name: "INFO_DIVX_SET_UP_PGTRD") - DoAction
+\DefineSprite (chid: 3213)\frame 8 (name: "INFO_DIVX_SET_UP_PGFOUR") - DoAction
+\DefineSprite (chid: 3213)\frame 9 (name: "INFO_LANGUAGE_US") - DoAction
+\DefineSprite (chid: 3213)\frame 10 (name: "INFO_DSPLANG_EU1") - DoAction
+\DefineSprite (chid: 3213)\frame 11 (name: "INFO_DSPLANG_EU2") - DoAction
+\DefineSprite (chid: 3213)\frame 12 (name: "INFO_VOICE_SET1") - DoAction
+\DefineSprite (chid: 3213)\frame 13 (name: "INFO_TIME_SETTING") - DoAction
+\DefineSprite (chid: 3213)\frame 14 (name: "INFO_DELETE_PERSON") - DoAction
+\DefineSprite (chid: 3213)\frame 15 (name: "INFO_SYSTEM_CHECK") - DoAction
+\DefineSprite (chid: 3213)\frame 16 (name: "INFO_SECURITY1") - DoAction
+\DefineSprite (chid: 3213)\frame 17 (name: "INFO_SECURITY2") - DoAction
+\DefineSprite (chid: 3213)\frame 18 (name: "INFO_SECURITY3") - DoAction
+\DefineSprite (chid: 3213)\frame 19 (name: "INFO_SECURITY4") - DoAction
+\DefineSprite (chid: 3213)\frame 21 (name: "INFO_SD_EJECT") - DoAction
+\DefineSprite (chid: 3213)\frame 22 (name: "INFO_DELETE_PERSON2") - DoAction
+\DefineSprite (chid: 3213)\frame 23 (name: "INFO_SETTINGDA_PAGONE") - DoAction
+\DefineSprite (chid: 3213)\frame 24 (name: "INFO_SETTINGDA_PAGTWO") - DoAction
+\DefineSprite (chid: 3216)\frame 1 - DoAction
+\DefineSprite (chid: 3224)\frame 1 (name: "INFO_SOFTWARE_VER") - DoAction
+\DefineSprite (chid: 3235)\frame 1 - DoAction
+\DefineSprite (chid: 3238)\frame 1 - DoAction
+\DefineSprite (chid: 3243)\frame 1 - DoAction
+\DefineSprite (chid: 3246)\frame 1 - DoAction
+\DefineSprite (chid: 3254)\frame 1 - DoAction
+\DefineSprite (chid: 3259)\frame 1 - DoAction
+\DefineSprite (chid: 3265)\frame 1 - DoAction
+\DefineSprite (chid: 3273)\frame 1 - DoAction
+\DefineSprite (chid: 3278)\frame 1 - DoAction
+\DefineSprite (chid: 3283)\frame 1 - DoAction
+\DefineSprite (chid: 3288)\frame 1 - DoAction
+\DefineSprite (chid: 3294)\frame 1 (name: "XM_TOP")\DoAction
+\DefineSprite (chid: 3294)\frame 1 (name: "XM_TOP")\DoAction_2
+\DefineSprite (chid: 3294)\frame 2 (name: "XM_RADIO") - DoAction
+\DefineSprite (chid: 3294)\frame 3 (name: "XM_TEXT") - DoAction
+\DefineSprite (chid: 3294)\frame 4 (name: "XM_PCH") - DoAction
+\DefineSprite (chid: 3294)\frame 5 (name: "XM_CHANNEL") - DoAction
+\DefineSprite (chid: 3294)\frame 6 (name: "XM_DIRECT") - DoAction
+\DefineSprite (chid: 3294)\frame 7 (name: "XM_CAT") - DoAction
+\DefineSprite (chid: 3294)\frame 8 - DoAction
+\DefineSprite (chid: 3298)\frame 1 - DoAction
+\DefineSprite (chid: 3299)\frame 1 - DoAction
+\DefineSprite (chid: 3300)\frame 1 - DoAction
+\DefineSprite (chid: 3301)\frame 1 - DoAction
+\DefineSprite (chid: 3303)\frame 1 - DoAction
+\DefineSprite (chid: 3304)\frame 1 - DoAction
+\DefineSprite (chid: 3307)\frame 1 - DoAction
+\DefineSprite (chid: 3308)\frame 1 - DoAction
+\DefineSprite (chid: 3314)\frame 1 (name: "BTA_MAIN")\DoAction
+\DefineSprite (chid: 3314)\frame 1 (name: "BTA_MAIN")\DoAction_2
+\DefineSprite (chid: 3314)\frame 2 (name: "BTA_LIST")\DoAction
+\DefineSprite (chid: 3314)\frame 2 (name: "BTA_LIST")\DoAction_2
+\DefineSprite (chid: 3314)\frame 3 (name: "BTA_UN")\DoAction
+\DefineSprite (chid: 3314)\frame 3 (name: "BTA_UN")\DoAction_2
+\DefineSprite (chid: 3314)\frame 4 (name: "BTA_CON") - DoAction
+\DefineSprite (chid: 3318)\frame 1 - DoAction
+\DefineSprite (chid: 3319)\frame 1 (name: "EXT_TOP") - DoAction
+\DefineSprite (chid: 3319)\frame 2 (name: "EXT_FULL") - DoAction
+\DefineSprite (chid: 3322)\frame 1 (name: "EXS_TOP")\DoAction
+\DefineSprite (chid: 3322)\frame 1 (name: "EXS_TOP")\DoAction_2
+\DefineSprite (chid: 3322)\frame 2 (name: "EXS_ASPECT")\DoAction
+\DefineSprite (chid: 3322)\frame 2 (name: "EXS_ASPECT")\DoAction_2
+\DefineSprite (chid: 3336)\frame 1 - DoAction
+\DefineSprite (chid: 3339)\frame 1 - DoAction
+\DefineSprite (chid: 3340)\frame 1 - DoAction
+\DefineSprite (chid: 3348)\frame 1 - DoAction
+\DefineSprite (chid: 3356)\frame 1 - DoAction
+\DefineSprite (chid: 3369)\frame 1 - DoAction
+\DefineSprite (chid: 3377)\frame 1 - DoAction
+\DefineSprite (chid: 3378)\frame 1 - DoAction
+\DefineSprite (chid: 3379)\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 3379)\frame 2 (name: "MIC") - DoAction
+\DefineSprite (chid: 3379)\frame 3 (name: "TON") - DoAction
+\DefineSprite (chid: 3384)\frame 1 (name: "TOP")\DoAction
+\DefineSprite (chid: 3384)\frame 1 (name: "TOP")\DoAction_2
+\DefineSprite (chid: 3384)\frame 2 (name: "NOCON") - DoAction
+\DefineSprite (chid: 3387)\frame 1 - DoAction
+\DefineSprite (chid: 3402)\frame 1 - DoAction
+\DefineSprite (chid: 3405)\frame 1 - DoAction
+\DefineSprite (chid: 3406)\frame 1 - DoAction
+\DefineSprite (chid: 3417)\frame 1 - DoAction
+\DefineSprite (chid: 3435)\frame 1 - DoAction
+\DefineSprite (chid: 3448)\frame 1 - DoAction
+\DefineSprite (chid: 3453)\frame 1 - DoAction
+\DefineSprite (chid: 3456)\frame 1 - DoAction
+\DefineSprite (chid: 3459)\frame 1 - DoAction
+\DefineSprite (chid: 3472)\frame 1 - DoAction
+\DefineSprite (chid: 3479)\frame 1 - DoAction
+\DefineSprite (chid: 3482)\frame 1 - DoAction
+\DefineSprite (chid: 3485)\frame 1 - DoAction
+\DefineSprite (chid: 3495)\frame 1 - DoAction
+\DefineSprite (chid: 3498)\frame 1 - DoAction
+\DefineSprite (chid: 3504)\frame 1 - DoAction
+\DefineSprite (chid: 3509)\frame 1 - DoAction
+\DefineSprite (chid: 3514)\frame 1 - DoAction
+\DefineSprite (chid: 3515)\frame 1 - DoAction
+\DefineSprite (chid: 3523)\frame 1 - DoAction
+\DefineSprite (chid: 3524)\frame 1 - DoAction
+\DefineSprite (chid: 3536)\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 3536)\frame 2 (name: "PAG2") - DoAction
+\DefineSprite (chid: 3536)\frame 3 (name: "VOL_SET") - DoAction
+\DefineSprite (chid: 3536)\frame 4 (name: "INP_KEY") - DoAction
+\DefineSprite (chid: 3536)\frame 5 (name: "DMN_TOP")\DoAction
+\DefineSprite (chid: 3536)\frame 5 (name: "DMN_TOP")\DoAction_2
+\DefineSprite (chid: 3536)\frame 6 (name: "DMN_SEL") - DoAction
+\DefineSprite (chid: 3536)\frame 7 (name: "DMN_DTL") - DoAction
+\DefineSprite (chid: 3546)\frame 1 (name: "TRANS") - DoAction
+\DefineSprite (chid: 3546)\frame 2 (name: "CMPLT") - DoAction
+\DefineSprite (chid: 3552)\frame 1 - DoAction
+\DefineSprite (chid: 3555)\frame 1 - DoAction
+\DefineSprite (chid: 3564)\frame 1 - DoAction
+\DefineSprite (chid: 3572)\frame 1 - DoAction
+\DefineSprite (chid: 3573)\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 3600)\frame 1 - DoAction
+\DefineSprite (chid: 3603)\frame 1 - DoAction
+\DefineSprite (chid: 3606)\frame 1 - DoAction
+\DefineSprite (chid: 3609)\frame 1 - DoAction
+\DefineSprite (chid: 3617)\frame 1 - DoAction
+\DefineSprite (chid: 3625)\frame 1 - DoAction
+\DefineSprite (chid: 3633)\frame 1 - DoAction
+\DefineSprite (chid: 3634)\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 3647)\frame 1 - DoAction
+\DefineSprite (chid: 3650)\frame 1 - DoAction
+\DefineSprite (chid: 3658)\frame 1 - DoAction
+\DefineSprite (chid: 3666)\frame 1 - DoAction
+\DefineSprite (chid: 3673)\frame 1 - DoAction
+\DefineSprite (chid: 3684)\frame 1 (name: "MSG_SET") - DoAction
+\DefineSprite (chid: 3684)\frame 2 (name: "VOL_SET") - DoAction
+\DefineSprite (chid: 3687)\frame 1 - DoAction
+\DefineSprite (chid: 3690)\frame 1 - DoAction
+\DefineSprite (chid: 3691)\frame 1 - DoAction
+\DefineSprite (chid: 3694)\frame 1 - DoAction
+\DefineSprite (chid: 3702)\frame 1 - DoAction
+\DefineSprite (chid: 3703)\frame 1 - DoAction
+\DefineSprite (chid: 3707)\frame 1 - DoAction
+\DefineSprite (chid: 3715)\frame 1 - DoAction
+\DefineSprite (chid: 3718)\frame 1 - DoAction
+\DefineSprite (chid: 3722)\frame 1 - DoAction
+\DefineSprite (chid: 3725)\frame 1 - DoAction
+\DefineSprite (chid: 3728)\frame 1 - DoAction
+\DefineSprite (chid: 3729)\frame 1 - DoAction
+\DefineSprite (chid: 3730)\frame 1 - DoAction
+\DefineSprite (chid: 3740)\frame 1 - DoAction
+\DefineSprite (chid: 3748)\frame 1 - DoAction
+\DefineSprite (chid: 3749)\frame 1 - DoAction
+\DefineSprite (chid: 3750)\frame 1 (name: "PHONE_LIST") - DoAction
+\DefineSprite (chid: 3750)\frame 2 (name: "DTL") - DoAction
+\DefineSprite (chid: 3755)\frame 1 - DoAction
+\DefineSprite (chid: 3756)\frame 1 - DoAction
+\DefineSprite (chid: 3757)\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 3763)\frame 1 - DoAction
+\DefineSprite (chid: 3782)\frame 1 - DoAction
+\DefineSprite (chid: 3790)\frame 1 - DoAction
+\DefineSprite (chid: 3806)\frame 1 - DoAction
+\DefineSprite (chid: 3807)\frame 1 (name: "SMS") - DoAction
+\DefineSprite (chid: 3807)\frame 2 (name: "MMS") - DoAction
+\DefineSprite (chid: 3817)\frame 1 - DoAction
+\DefineSprite (chid: 3820)\frame 1 - DoAction
+\DefineSprite (chid: 3828)\frame 1 - DoAction
+\DefineSprite (chid: 3837)\frame 1 - DoAction
+\DefineSprite (chid: 3846)\frame 1 - DoAction
+\DefineSprite (chid: 3855)\frame 1 - DoAction
+\DefineSprite (chid: 3864)\frame 1 - DoAction
+\DefineSprite (chid: 3873)\frame 1 - DoAction
+\DefineSprite (chid: 3882)\frame 1 - DoAction
+\DefineSprite (chid: 3885)\frame 1 - DoAction
+\DefineSprite (chid: 3886)\frame 1 - DoAction
+\DefineSprite (chid: 3891)\frame 1 - DoAction
+\DefineSprite (chid: 3899)\frame 1 - DoAction
+\DefineSprite (chid: 3908)\frame 1 - DoAction
+\DefineSprite (chid: 3917)\frame 1 - DoAction
+\DefineSprite (chid: 3934)\frame 1 - DoAction
+\DefineSprite (chid: 3937)\frame 1 - DoAction
+\DefineSprite (chid: 3945)\frame 1 - DoAction
+\DefineSprite (chid: 3962)\frame 1 - DoAction
+\DefineSprite (chid: 3963)\frame 1 (name: "ABC_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 2 (name: "QWE_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 3 (name: "AZE_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 4 (name: "RUS_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 5 (name: "GRE_L_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 6 (name: "GRE_S_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 7 (name: "UML_S_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 8 (name: "UML_L_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 9 (name: "NUM_KEY") - DoAction
+\DefineSprite (chid: 3963)\frame 10 (name: "UML_EA_KEY") - DoAction
+\DefineSprite (chid: 3971)\frame 1 - DoAction
+\DefineSprite (chid: 3972)\frame 1 - DoAction
+\DefineSprite (chid: 3973)\frame 1 - DoAction
+\DefineSprite (chid: 3976)\frame 1 (name: "HST") - DoAction
+\DefineSprite (chid: 3976)\frame 2 (name: "SPD") - DoAction
+\DefineSprite (chid: 3982)\frame 1 (name: "TOP") - DoAction
+\DefineSprite (chid: 3993)\frame 1 - DoAction
+\DefineSprite (chid: 4004)\frame 1 - DoAction
+\DefineSprite (chid: 4020)\frame 1 - DoAction
+\DefineSprite (chid: 4028)\frame 1 - DoAction
+\DefineSprite (chid: 4033)\frame 1 - DoAction
+\DefineSprite (chid: 4048)\frame 1 (name: "AGR_CAUTION") - DoAction
+\DefineSprite (chid: 4048)\frame 2 (name: "AGR_LANGUAGE") - DoAction
+\DefineSprite (chid: 4048)\frame 3 (name: "AGR_LANGUAGE_EU1") - DoAction
+\DefineSprite (chid: 4048)\frame 4 (name: "AGR_LANGUAGE_EU2") - DoAction
+\DefineSprite (chid: 4048)\frame 5 (name: "AGR_SD_CAUTION") - DoAction
+\DefineSprite (chid: 4048)\frame 6 (name: "AGR_VUP_CAUTION") - DoAction
+\DefineSprite (chid: 4059)\frame 1 - DoAction
+\DefineSprite (chid: 4059)\frame 2 - DoAction
+\DefineSprite (chid: 4059)\frame 3 - DoAction
+\DefineSprite (chid: 4059)\frame 4 - DoAction
+\DefineSprite (chid: 4060)\frame 1 - DoAction
+\DefineSprite (chid: 4060)\frame 2 - DoAction
+\DefineSprite (chid: 4060)\frame 3 - DoAction
+\DefineSprite (chid: 4060)\frame 4 - DoAction
+\DefineSprite (chid: 4063)\frame 1 - DoAction
+\DefineSprite (chid: 4069)\frame 1 - DoAction
+\DefineSprite (chid: 4113)\frame 1 (name: "EQ_M10") - DoAction
+\DefineSprite (chid: 4118)\frame 1 - DoAction
+\DefineSprite (chid: 4123)\frame 1 - DoAction
+\DefineSprite (chid: 4127)\frame 1 - DoAction
+\DefineSprite (chid: 4131)\frame 1 - DoAction
+\DefineSprite (chid: 4135)\frame 1 - DoAction
+\DefineSprite (chid: 4139)\frame 1 - DoAction
+\DefineSprite (chid: 4143)\frame 1 - DoAction
+\DefineSprite (chid: 4145)\frame 1 - DoAction
+\DefineSprite (chid: 4151)\frame 1 - DoAction
+\DefineSprite (chid: 4154)\frame 1 - DoAction
+\DefineSprite (chid: 4157)\frame 1 - DoAction
+\DefineSprite (chid: 4160)\frame 1 - DoAction
+\DefineSprite (chid: 4175)\frame 1 - DoAction
+\DefineSprite (chid: 4178)\frame 1 - DoAction
+\DefineSprite (chid: 4187)\frame 1 - DoAction
+\DefineSprite (chid: 4196)\frame 1 - DoAction
+\DefineSprite (chid: 4198)\frame 1 - DoAction
+\DefineSprite (chid: 4204)\frame 1 - DoAction
+\DefineSprite (chid: 4218)\frame 1 - DoAction
+\DefineSprite (chid: 4228)\frame 1 - DoAction
+\DefineSprite (chid: 4238)\frame 1 - DoAction
+\DefineSprite (chid: 4248)\frame 1 - DoAction
+\DefineSprite (chid: 4253)\frame 1 - DoAction
+\DefineSprite (chid: 4253)\frame 2 - DoAction
+\DefineSprite (chid: 4253)\frame 3 - DoAction
+\DefineSprite (chid: 4253)\frame 4 - DoAction
+\DefineSprite (chid: 4263)\frame 1 - DoAction
+\DefineSprite (chid: 4273)\frame 1 - DoAction
+\DefineSprite (chid: 4283)\frame 1 - DoAction
+\DefineSprite (chid: 4284)\frame 1 (name: "Sound_Set1") - DoAction
+\DefineSprite (chid: 4284)\frame 2 (name: "Sound_Set2") - DoAction
+\DefineSprite (chid: 4284)\frame 3 (name: "Sound_Set3") - DoAction
+\DefineSprite (chid: 4284)\frame 5 (name: "Sound_Set5") - DoAction
+\DefineSprite (chid: 4284)\frame 6 (name: "Sound_Set6") - DoAction
+\DefineSprite (chid: 4285)\frame 1 - DoAction
+\DefineSprite (chid: 4293)\frame 1 - DoAction
+\DefineSprite (chid: 4295)\frame 1\DoAction
+\DefineSprite (chid: 4295)\frame 1\DoAction_2
+\DefineSprite (chid: 4301)\frame 1 - DoAction
+\frame 1\DoAction
+\frame 1\DoAction_2
+\frame 1\DoAction_3
+\frame 1\DoAction_4
+\frame 1\DoAction_5
+\frame 1\DoAction_6
+\frame 2 (name: "Am")\DoAction
+\frame 2 (name: "Am")\DoAction_2
+\frame 3 - DoAction
+\frame 4 (name: "Am Setting")\DoAction
+\frame 4 (name: "Am Setting")\DoAction_2
+\frame 5 - DoAction
+\frame 6 (name: "Fm")\DoAction
+\frame 6 (name: "Fm")\DoAction_2
+\frame 7 - DoAction
+\frame 8 (name: "Fm Setting")\DoAction
+\frame 8 (name: "Fm Setting")\DoAction_2
+\frame 9 - DoAction
+\frame 10 (name: "Fm Europe")\DoAction
+\frame 10 (name: "Fm Europe")\DoAction_2
+\frame 11 - DoAction
+\frame 12 (name: "Fm Europe Setting")\DoAction
+\frame 12 (name: "Fm Europe Setting")\DoAction_2
+\frame 13 - DoAction
+\frame 14 (name: "Cd")\DoAction
+\frame 14 (name: "Cd")\DoAction_2
+\frame 15 - DoAction
+\frame 16 (name: "Cd Setting")\DoAction
+\frame 16 (name: "Cd Setting")\DoAction_2
+\frame 17 - DoAction
+\frame 18 (name: "Mp3")\DoAction
+\frame 18 (name: "Mp3")\DoAction_2
+\frame 19 - DoAction
+\frame 20 (name: "Mp3 Setting")\DoAction
+\frame 20 (name: "Mp3 Setting")\DoAction_2
+\frame 21 - DoAction
+\frame 22 (name: "iPod")\DoAction
+\frame 22 (name: "iPod")\DoAction_2
+\frame 23 - DoAction
+\frame 24 (name: "iPod Setting")\DoAction
+\frame 24 (name: "iPod Setting")\DoAction_2
+\frame 25 - DoAction
+\frame 26 (name: "iPod Video")\DoAction
+\frame 26 (name: "iPod Video")\DoAction_2
+\frame 27 - DoAction
+\frame 28 (name: "iPod Video Setting")\DoAction
+\frame 28 (name: "iPod Video Setting")\DoAction_2
+\frame 29 - DoAction
+\frame 30 (name: "Audio Off") - DoAction
+\frame 31 - DoAction
+\frame 32 (name: "Usb")\DoAction
+\frame 32 (name: "Usb")\DoAction_2
+\frame 33 - DoAction
+\frame 34 (name: "Usb Setting")\DoAction
+\frame 34 (name: "Usb Setting")\DoAction_2
+\frame 35 - DoAction
+\frame 36 (name: "Usb Video")\DoAction
+\frame 36 (name: "Usb Video")\DoAction_2
+\frame 37 - DoAction
+\frame 38 (name: "Usb Video Setting")\DoAction
+\frame 38 (name: "Usb Video Setting")\DoAction_2
+\frame 39 - DoAction
+\frame 40 (name: "Information1")\DoAction
+\frame 40 (name: "Information1")\DoAction_2
+\frame 41 - DoAction
+\frame 42 (name: "Information2")\DoAction
+\frame 42 (name: "Information2")\DoAction_2
+\frame 43 - DoAction
+\frame 44 (name: "Xm")\DoAction
+\frame 44 (name: "Xm")\DoAction_2
+\frame 45 - DoAction
+\frame 46 (name: "Xm Setting")\DoAction
+\frame 46 (name: "Xm Setting")\DoAction_2
+\frame 47 - DoAction
+\frame 48 (name: "Bluetooth Audio")\DoAction
+\frame 48 (name: "Bluetooth Audio")\DoAction_2
+\frame 49 - DoAction
+\frame 50 (name: "Bluetooth Audio Setting")\DoAction
+\frame 50 (name: "Bluetooth Audio Setting")\DoAction_2
+\frame 51 - DoAction
+\frame 52 (name: "Bluetooth Audio Select")\DoAction
+\frame 52 (name: "Bluetooth Audio Select")\DoAction_2
+\frame 53 - DoAction
+\frame 54 (name: "Aux") - DoAction
+\frame 55 - DoAction
+\frame 56 (name: "Vtr")\DoAction
+\frame 56 (name: "Vtr")\DoAction_2
+\frame 57 - DoAction
+\frame 58 (name: "Vtr Setting")\DoAction
+\frame 58 (name: "Vtr Setting")\DoAction_2
+\frame 59 - DoAction
+\frame 60 (name: "Bluetooth Telephone")\DoAction
+\frame 60 (name: "Bluetooth Telephone")\DoAction_2
+\frame 61 - DoAction
+\frame 62 (name: "Bluetooth Dial In")\DoAction
+\frame 62 (name: "Bluetooth Dial In")\DoAction_2
+\frame 63 - DoAction
+\frame 64 (name: "Bluetooth Pass Key")\DoAction
+\frame 64 (name: "Bluetooth Pass Key")\DoAction_2
+\frame 65 - DoAction
+\frame 66 (name: "Bluetooth Device Manage")\DoAction
+\frame 66 (name: "Bluetooth Device Manage")\DoAction_2
+\frame 67 - DoAction
+\frame 68 (name: "Bluetooth Handsfree")\DoAction
+\frame 68 (name: "Bluetooth Handsfree")\DoAction_2
+\frame 69 - DoAction
+\frame 70 (name: "Bluetooth Volume")\DoAction
+\frame 70 (name: "Bluetooth Volume")\DoAction_2
+\frame 71 - DoAction
+\frame 72 (name: "Bluetooth Device Detail")\DoAction
+\frame 72 (name: "Bluetooth Device Detail")\DoAction_2
+\frame 73 - DoAction
+\frame 74 (name: "Bluetooth Setting")\DoAction
+\frame 74 (name: "Bluetooth Setting")\DoAction_2
+\frame 75 - DoAction
+\frame 76 (name: "Bluetooth Connection")\DoAction
+\frame 76 (name: "Bluetooth Connection")\DoAction_2
+\frame 77 - DoAction
+\frame 78 (name: "Bluetooth Reply")\DoAction
+\frame 78 (name: "Bluetooth Reply")\DoAction_2
+\frame 79 - DoAction
+\frame 80 (name: "Bluetooth Mail Receive")\DoAction
+\frame 80 (name: "Bluetooth Mail Receive")\DoAction_2
+\frame 81 - DoAction
+\frame 82 (name: "Bluetooth Mail Setting")\DoAction
+\frame 82 (name: "Bluetooth Mail Setting")\DoAction_2
+\frame 83 - DoAction
+\frame 84 (name: "Bluetooth Mail Volume")\DoAction
+\frame 84 (name: "Bluetooth Mail Volume")\DoAction_2
+\frame 85 - DoAction
+\frame 86 (name: "Bluetooth Phone Book List")\DoAction
+\frame 86 (name: "Bluetooth Phone Book List")\DoAction_2
+\frame 87 - DoAction
+\frame 88 (name: "Bluetooth Onetouch Dial")\DoAction
+\frame 88 (name: "Bluetooth Onetouch Dial")\DoAction_2
+\frame 89 - DoAction
+\frame 90 (name: "Bluetooth Message Read")\DoAction
+\frame 90 (name: "Bluetooth Message Read")\DoAction_2
+\frame 91 - DoAction
+\frame 92 (name: "Bluetooth Mail Edit")\DoAction
+\frame 92 (name: "Bluetooth Mail Edit")\DoAction_2
+\frame 93 - DoAction
+\frame 94 (name: "Bluetooth History List")\DoAction
+\frame 94 (name: "Bluetooth History List")\DoAction_2
+\frame 95 - DoAction
+\frame 96 (name: "Bluetooth Confirmation")\DoAction
+\frame 96 (name: "Bluetooth Confirmation")\DoAction_2
+\frame 97 - DoAction
+\frame 98 (name: "Agree")\DoAction
+\frame 98 (name: "Agree")\DoAction_2
+\frame 99 - DoAction
+\frame 100 (name: "Picture")\DoAction
+\frame 100 (name: "Picture")\DoAction_2
+\frame 101 - DoAction
+\frame 102 (name: "Sound Setting") - DoAction
+\frame 103 - DoAction
+\frame 104 (name: "Full Display")\DoAction
+\frame 104 (name: "Full Display")\DoAction_2
+\frame 105 - DoAction
+\frame 106 (name: "Voice Recognition")\DoAction
+\frame 106 (name: "Voice Recognition")\DoAction_2
+\frame 107 - DoAction
+\frame 108 (name: "SND_INIT")\DoAction
+\frame 108 (name: "SND_INIT")\DoAction_2
+\frame 109 (name: "SND_MAIN") - DoAction
+\frame 110 (name: "Picture Off")\DoAction
+\frame 110 (name: "Picture Off")\DoAction_2
+\frame 111 - DoAction
+\frame 112 (name: "Security")\DoAction
+\frame 112 (name: "Security")\DoAction_2
+\frame 113 - DoAction
+\frame 114 (name: "Back Door Monitor") - DoAction
+\frame 115 - DoAction
