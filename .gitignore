@@ -1,6 +1,8 @@
 # Large / binary firmware + tool artifacts (kept out of the repo)
 *.DAT
 *.DAT.*
+# Original SD-card firmware (intentionally tracked for reproducibility)
+!firmware/original/*.DAT
 *.swf
 *.SWF
 *.exe
