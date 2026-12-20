@@ -163,19 +163,20 @@ function R_takeover_check()
 // ---------------------------------------------------------------------------
 // Rail
 // ---------------------------------------------------------------------------
-var R_RAIL = [["MUSIC", "MUSIC"], ["RADIO", "RADIO"], ["NAV", "NAV"], ["PHONE", "PHONE"], ["MORE", "MORE"]];
+var R_RAIL = [["MUSIC", "@music|MUSIC"], ["RADIO", "@radio|RADIO"], ["NAV", "@nav|NAV"], ["PHONE", "@phone|PHONE"], ["MORE", "@more|MORE"]];
 var R_rail = [];
 
 function R_build_shell()
 {
-   U_rect(L_shell, 0, 0, W, H, C_BG);
-   U_rect(L_shell, 0, 0, RAIL_W, H, C_PANEL);
-   U_rect(L_shell, SIDE_X, 0, SIDE_W, H, 0x0f1319);
-   U_line(L_shell, SIDE_X, 0, SIDE_X, H, C_LINE, 1);
+   U_vgrad(L_shell, 0, 0, W, H, C_BG2, C_BG);
+   U_vgrad(L_shell, 0, 0, RAIL_W, H, 0x19202b, 0x10141b);
+   U_line(L_shell, RAIL_W - 1, 0, RAIL_W - 1, H, C_LINE, 1, 70);
+   U_vgrad(L_shell, SIDE_X, 0, SIDE_W, H, 0x111721, 0x0a0d12);
+   U_line(L_shell, SIDE_X, 0, SIDE_X, H, C_LINE, 1, 70);
    var bh = Math.floor(H / R_RAIL.length);
    for (var i = 0; i < R_RAIL.length; i++)
    {
-      var b = U_button(L_shell, "rail" + i, 4, 4 + i * bh, RAIL_W - 8, bh - 8, R_RAIL[i][1], null, "ghost", 12);
+      var b = U_button(L_shell, "rail" + i, 4, 3 + i * bh, RAIL_W - 9, bh - 6, R_RAIL[i][1], null, "rail", 9);
       b.key = R_RAIL[i][0];
       b.action = function () { R_rail_press(this.key); };
       R_rail.push(b);
@@ -187,7 +188,7 @@ function R_rail_paint()
 {
    var s = R.screens[R.screen];
    for (var i = 0; i < R_rail.length; i++)
-      U_button_style(R_rail[i], s != undefined && s.rail == R_rail[i].key ? "on" : "ghost");
+      U_button_style(R_rail[i], s != undefined && s.rail == R_rail[i].key ? "railon" : "rail");
 }
 
 function R_rail_press(key)
@@ -222,15 +223,18 @@ function R_side_build()
    var m = L_shell.createEmptyMovieClip("side", 50);
    var x = SIDE_X + 8;
    var w = SIDE_W - 16;
-   R_side.clock = U_text(m, "clock", x, 4, w, 34, "", 24, C_TXT, true, "center");
-   R_side.src = U_text(m, "src", x, 38, w, 16, "", 10, C_DIM, false, "center");
-   R_side.art = m.createEmptyMovieClip("art", 10);      // turn arrow
+   R_side.clock = U_text(m, "clock", x, 4, w, 36, "", 27, C_TXT, true, "center");
+   R_side.src = U_text(m, "src", x, 38, w, 16, "", 9, C_ACC, true, "center");
+   var card = m.createEmptyMovieClip("card", m.getNextHighestDepth());
+   U_round(card, x - 2, 60, w + 4, 172, 10, C_EDGE, 60);
+   U_round(card, x - 2, 61, w + 4, 171, 10, C_PANEL);
+   R_side.art = m.createEmptyMovieClip("art", m.getNextHighestDepth());      // turn arrow / note
    R_side.art._x = SIDE_X + SIDE_W / 2;
-   R_side.art._y = 96;
-   R_side.big = U_text(m, "big", x, 128, w, 26, "", 18, C_ACC, true, "center");
-   R_side.line1 = U_text(m, "l1", x, 154, w, 36, "", 11, C_TXT, false, "center", true);
-   R_side.line2 = U_text(m, "l2", x, 190, w, 32, "", 10, C_DIM, false, "center", true);
-   R_side.status = U_text(m, "st", x, 236, w, 30, "", 9, C_DIM, false, "center", true);
+   R_side.art._y = 100;
+   R_side.big = U_text(m, "big", x, 130, w, 26, "", 18, C_ACC, true, "center");
+   R_side.line1 = U_text(m, "l1", x + 2, 156, w - 4, 36, "", 11, C_TXT, true, "center", true);
+   R_side.line2 = U_text(m, "l2", x + 2, 192, w - 4, 32, "", 10, C_DIM, false, "center", true);
+   R_side.status = U_text(m, "st", x, 238, w, 30, "", 9, C_DIM, false, "center", true);
 }
 
 function R_clock_text()
@@ -257,9 +261,15 @@ function R_side_update()
    {
       R_side.art.clear();
       if (turn) N_draw_arrow(R_side.art, N.turnDir, 22, C_ACC);
-      else N_draw_note(R_side.art, C_LINE);
+      else
+      {
+         U_circle(R_side.art, 0, 0, 26, C_RAISE);
+         U_icon(R_side.art, "music", 0, 0, 12, C_DIM, C_RAISE);
+      }
       R_side.turnShown = turn ? N.turnDir : "";
    }
+   R_side.line1._y = turn ? 156 : 138;
+   R_side.line2._y = turn ? 192 : 176;
    if (turn)
    {
       U_set(R_side.big, N_dist_text(N.turnDist));
@@ -276,8 +286,8 @@ function R_side_update()
    var st = [];
    if (S.mute) st.push("MUTED");
    if (S.btDevice != "") st.push(U_cut(S.btDevice, 16));
-   st.push(N.gpsAt > 0 && getTimer() - N.gpsAt < 6000 ? "GPS ok" : "no GPS");
-   U_set(R_side.status, st.join("\n"));
+   st.push(N.gpsAt > 0 && getTimer() - N.gpsAt < 6000 ? "GPS \u25cf" : "GPS \u25cb");
+   U_set(R_side.status, st.join("  \u00b7  "));
 }
 
 function R_source_name()

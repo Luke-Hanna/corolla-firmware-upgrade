@@ -26,36 +26,43 @@ function M_playing()
 // ---------------------------------------------------------------------------
 R_add("MUSIC", "MUSIC", function (c)
 {
-   c.head = U_text(c, "head", CX + 12, 8, CW - 24, 16, "", 10, C_DIM, true);
-   c.title = U_text(c, "title", CX + 12, 30, CW - 24, 62, "", 21, C_TXT, true, "left", true);
-   c.artist = U_text(c, "artist", CX + 12, 96, CW - 24, 22, "", 15, C_ACC, false);
-   c.album = U_text(c, "album", CX + 12, 118, CW - 24, 18, "", 12, C_DIM, false);
-   c.time = U_text(c, "time", CX + 12, 146, CW - 24, 18, "", 12, C_DIM, false);
-   c.prev = U_button(c, "prev", CX + 12, 190, 80, 64, "\u25c0\u25c0", function () { U_cmd("01901"); }, "plain", 18);
-   c.play = U_button(c, "play", CX + 104, 190, 80, 64, "\u25b6", function ()
+   // artwork tile: the head unit gives Bluetooth no album art, so a quiet badge
+   var art = c.createEmptyMovieClip("art", c.getNextHighestDepth());
+   U_vgrad(art, CX + 14, 14, 92, 92, 0x3a2a12, 0x1a140c, 12);
+   U_icon(art, "music", CX + 60, 60, 20, C_ACC, 0x2a1f10);
+   c.head = U_text(c, "head", CX + 118, 14, CW - 130, 16, "", 9, C_ACC, true);
+   c.title = U_text(c, "title", CX + 118, 30, CW - 130, 52, "", 16, C_TXT, true, "left", true);
+   c.artist = U_text(c, "artist", CX + 118, 82, CW - 130, 20, "", 13, C_DIM, false);
+   c.album = U_text(c, "album", CX + 14, 114, CW - 28, 18, "", 11, C_DIM, false);
+   c.time = U_text(c, "time", CX + 14, 114, CW - 28, 18, "", 11, C_DIM, false, "right");
+   U_line(c, CX + 14, 138, CX + CW - 14, 138, C_LINE, 1, 80);
+   c.prev = U_button(c, "prev", CX + 34, 168, 60, 60, "@prev", function () { U_cmd("01901"); }, "round");
+   c.play = U_button(c, "play", CX + 106, 156, 84, 84, "@play", function ()
    {
       U_cmd(M_playing() ? "01911" : "01910");
-   }, "accent", 20);
-   c.next = U_button(c, "next", CX + 196, 190, 80, 64, "\u25b6\u25b6", function () { U_cmd("01900"); }, "plain", 18);
+   }, "roundacc");
+   c.next = U_button(c, "next", CX + 202, 168, 60, 60, "@next", function () { U_cmd("01900"); }, "round");
    c.none = c.createEmptyMovieClip("none", 100);
-   U_rect(c.none, CX, 0, CW, H, C_BG);
-   U_text(c.none, "t", CX + 12, 60, CW - 24, 60, "No phone is playing.\nConnect one in Bluetooth.", 15, C_TXT, false, "center", true);
-   U_button(c.none, "bt", CX + 54, 140, CW - 108, 48, "BLUETOOTH", function () { R_show("BTDEV"); B_open(); }, "accent");
+   U_vgrad(c.none, CX, 0, CW, H, C_BG2, C_BG);
+   U_circle(c.none, CX + CW / 2, 62, 30, C_RAISE);
+   U_icon(c.none, "bt", CX + CW / 2, 62, 14, C_ACC, C_RAISE);
+   U_text(c.none, "t", CX + 12, 104, CW - 24, 50, "No phone is playing.\nConnect one in Bluetooth.", 14, C_TXT, false, "center", true);
+   U_button(c.none, "bt", CX + 54, 170, CW - 108, 48, "BLUETOOTH", function () { R_show("BTDEV"); B_open(); }, "accent");
 }, function (c)
 {
    var off = S.mode == "18";
    c.none._visible = !off && S.btaMode == "3";
    var dev = S.btDevice;
    if (N_take_data(dev)) dev = "SOEKUL bridge";
-   U_set(c.head, off ? "AUDIO OFF" : ("BLUETOOTH" + (dev != "" ? "  \u00b7  " + U_cut(dev, 28) : "")));
+   U_set(c.head, off ? "AUDIO OFF" : ("BLUETOOTH" + (dev != "" ? "  \u00b7  " + U_cut(dev, 20).toUpperCase() : "")));
    var t = M_title();
    U_set(c.title, t == "" ? (S.btConText != "" ? S.btConText : "\u2014") : t);
    U_set(c.artist, M_artist());
-   U_set(c.album, S.btAlbum);
+   U_set(c.album, U_cut(S.btAlbum, 34));
    var tm = S.btTime;
-   if (S.btTrackNo != "" && S.btTrackNo != "0") tm = "Track " + S.btTrackNo + (S.btCount != "" && S.btCount != "0" ? " of " + S.btCount : "") + (tm != "" ? "   " + tm : "");
+   if (S.btTrackNo != "" && S.btTrackNo != "0") tm = S.btTrackNo + (S.btCount != "" && S.btCount != "0" ? "/" + S.btCount : "") + (tm != "" ? "   " + tm : "");
    U_set(c.time, tm);
-   U_button_label(c.play, M_playing() ? "\u275a\u275a" : "\u25b6");
+   U_button_label(c.play, M_playing() ? "@pause" : "@play");
 });
 
 // ---------------------------------------------------------------------------
@@ -71,8 +78,8 @@ R_add("RADIO", "RADIO", function (c)
    c.freq = U_text(c, "freq", CX + 12, 42, CW - 24, 56, "", 44, C_TXT, true, "center");
    c.unit = U_text(c, "unit", CX + 12, 96, CW - 24, 16, "", 11, C_DIM, false, "center");
    c.info = U_text(c, "info", CX + 12, 112, CW - 24, 18, "", 12, C_ACC, false, "center");
-   U_button(c, "down", CX + 12, 50, 56, 44, "\u25c0", function () { U_cmd(M_is_am() ? "00500" : "00700"); }, "plain", 16);
-   U_button(c, "up", CX + CW - 68, 50, 56, 44, "\u25b6", function () { U_cmd(M_is_am() ? "00501" : "00701"); }, "plain", 16);
+   U_button(c, "down", CX + 12, 50, 56, 44, "@left", function () { U_cmd(M_is_am() ? "00500" : "00700"); }, "round", 16);
+   U_button(c, "up", CX + CW - 68, 50, 56, 44, "@right", function () { U_cmd(M_is_am() ? "00501" : "00701"); }, "round", 16);
    c.p = [];
    for (var i = 0; i < 6; i++)
    {
@@ -112,8 +119,8 @@ R_add("CD", "RADIO", function (c)
    c.title = U_text(c, "title", CX + 12, 48, CW - 24, 56, "", 20, C_TXT, true, "left", true);
    c.artist = U_text(c, "artist", CX + 12, 106, CW - 24, 20, "", 14, C_ACC, false);
    c.track = U_text(c, "track", CX + 12, 132, CW - 24, 18, "", 12, C_DIM, false);
-   U_button(c, "prev", CX + 12, 190, 128, 64, "\u25c0\u25c0", function () { U_cmd("01100"); }, "plain", 18);
-   U_button(c, "next", CX + 148, 190, 128, 64, "\u25b6\u25b6", function () { U_cmd("01101"); }, "plain", 18);
+   U_button(c, "prev", CX + 12, 190, 128, 64, "@prev", function () { U_cmd("01100"); }, "plain", 18);
+   U_button(c, "next", CX + 148, 190, 128, 64, "@next", function () { U_cmd("01101"); }, "plain", 18);
 }, function (c)
 {
    U_set(c.title, S.cdTitle != "" ? S.cdTitle : (S.cdTrack != "" ? "Track " + S.cdTrack : "No disc"));

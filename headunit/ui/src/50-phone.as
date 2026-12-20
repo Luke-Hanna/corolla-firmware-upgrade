@@ -118,8 +118,8 @@ function PH_build_list(c)
       c.rows.push(b);
    }
    var inbox = S.mode == "123";
-   U_button(c, "up", CX + 246, 42, 34, 92, "\u25b2", function () { U_cmd(S.mode == "123" ? "02322" : "02124"); }, "plain", 14);
-   U_button(c, "dn", CX + 246, 138, 34, 92, "\u25bc", function () { U_cmd(S.mode == "123" ? "02323" : "02125"); }, "plain", 14);
+   U_button(c, "up", CX + 246, 42, 34, 92, "@up", function () { U_cmd(S.mode == "123" ? "02322" : "02124"); }, "plain", 14);
+   U_button(c, "dn", CX + 246, 138, 34, 92, "@down", function () { U_cmd(S.mode == "123" ? "02323" : "02125"); }, "plain", 14);
    if (S.mode == "121")
    {
       c.inc = U_button(c, "inc", CX + 8, 236, 114, 30, "RECEIVED", function () { U_cmd("02130"); }, "ghost", 11);
@@ -256,8 +256,8 @@ R_add("SMS", "PHONE", function (c)
    c.when = U_text(c, "when", CX + 12, 28, CW - 24, 16, "", 10, C_DIM, false);
    U_box(c, CX + 8, 48, CW - 56, 172, C_PANEL, 4);
    c.body = U_text(c, "body", CX + 14, 52, CW - 68, 164, "", 13, C_TXT, false, "left", true);
-   U_button(c, "up", CX + CW - 44, 48, 36, 84, "\u25b2", function () { U_cmd("02322"); }, "plain", 14);
-   U_button(c, "dn", CX + CW - 44, 136, 36, 84, "\u25bc", function () { U_cmd("02323"); }, "plain", 14);
+   U_button(c, "up", CX + CW - 44, 48, 36, 84, "@up", function () { U_cmd("02322"); }, "plain", 14);
+   U_button(c, "dn", CX + CW - 44, 136, 36, 84, "@down", function () { U_cmd("02323"); }, "plain", 14);
    U_button(c, "back", CX + 8, 226, 66, 40, "BACK", function () { U_cmd("02300"); }, "ghost", 11);
    U_button(c, "read", CX + 80, 226, 66, 40, "READ\nALOUD", function () { U_cmd("02327"); }, "plain", 10);
    U_button(c, "stop", CX + 152, 226, 60, 40, "STOP", function () { U_cmd("02328"); }, "plain", 11);

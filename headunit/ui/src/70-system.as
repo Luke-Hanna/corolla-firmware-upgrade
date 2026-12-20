@@ -99,16 +99,16 @@ R_add("CAMERA", "", function (c)
 R_add("MORE", "MORE", function (c)
 {
    var items = [
-      ["BLUETOOTH", function () { R_show("BTDEV"); B_open(); }],
-      ["SOUND", function () { U_cmd("00100"); }],
-      ["MAP PAGES", function () { M_open_atlas(); }],
-      ["SYSTEM", function () { R_show("SYSTEM"); }]
+      ["@bt|BLUETOOTH", function () { R_show("BTDEV"); B_open(); }],
+      ["@sound|SOUND", function () { U_cmd("00100"); }],
+      ["@map|MAP PAGES", function () { M_open_atlas(); }],
+      ["@system|SYSTEM", function () { R_show("SYSTEM"); }]
    ];
    for (var i = 0; i < items.length; i++)
    {
-      U_button(c, "i" + i, CX + 8 + (i % 2) * 140, 8 + Math.floor(i / 2) * 92, 134, 84, items[i][0], items[i][1], "plain", 14);
+      U_button(c, "i" + i, CX + 10 + (i % 2) * 138, 10 + Math.floor(i / 2) * 100, 130, 92, items[i][0], items[i][1], "plain", 12);
    }
-   U_text(c, "ver", CX + 8, 200, CW - 16, 60, SOEKUL_VERSION + "\nSoftware by the owner of this car.\nTap SYSTEM for diagnostics.", 10, C_DIM, false, "center", true);
+   U_text(c, "ver", CX + 8, 216, CW - 16, 50, SOEKUL_VERSION + "\nTap SYSTEM for diagnostics.", 9, C_DIM, false, "center", true);
 }, function (c) {});
 
 // ---------------------------------------------------------------------------
