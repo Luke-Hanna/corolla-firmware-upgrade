@@ -1,0 +1,26 @@
+// Settings kept in NVS (namespace "bridge"; the same keys as the first firmware, so a
+// pinned car survives the update).
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+#define DEFAULT_NAME "SOEKUL BRIDGE"
+#define DEFAULT_PIN  "0000"
+
+typedef struct {
+    bool have_car;
+    uint8_t car[6];        // the head unit's Bluetooth address; only this device is used
+    char pin[17];          // legacy pairing PIN (if the head unit has no Secure Simple Pairing)
+    char name[33];         // our Bluetooth name, shown in the head unit's device list
+} config_t;
+
+void config_load(config_t *c);
+void config_set_car(const uint8_t addr[6]);
+void config_forget_car(void);
+void config_set_pin(const char *pin);
+void config_set_name(const char *name);
+
+// small blobs for other modules (avlog)
+bool config_get_blob(const char *key, void *buf, size_t len);
+void config_set_blob(const char *key, const void *buf, size_t len);
+void config_erase(const char *key);

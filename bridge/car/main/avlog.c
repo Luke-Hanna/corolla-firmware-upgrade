@@ -1,0 +1,156 @@
+#include "avlog.h"
+
+#include <inttypes.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "config.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+
+#define MAGIC  0x32415641u    // "AVA2"; records from the first firmware ("AVP1") are ignored
+#define EVENTS 48
+#define KINDS  12
+
+typedef struct {
+    uint32_t ms;
+    uint8_t kind, a, b, c;
+    uint32_t d;
+} entry_t;
+
+typedef struct {
+    uint32_t magic, boot;
+    uint16_t n, dropped;
+    uint8_t saw_car, pad[3];
+    entry_t e[EVENTS];
+    struct { uint8_t ctype, pdu; uint16_t count; } kinds[KINDS];
+} log_t;
+
+static log_t s_log;
+static bool s_dirty;
+static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
+
+static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
+
+void avlog_add(av_kind_t kind, uint8_t a, uint8_t b, uint8_t c, uint32_t d)
+{
+    portENTER_CRITICAL_SAFE(&s_mux);
+    if (s_log.n < EVENTS) s_log.e[s_log.n++] = (entry_t){now_ms(), kind, a, b, c, d};
+    else s_log.dropped++;
+    if (kind == AV_A2DP && a) s_log.saw_car = 1;
+    s_dirty = true;
+    portEXIT_CRITICAL_SAFE(&s_mux);
+}
+
+void avlog_pdu(uint8_t ctype, uint32_t company, uint8_t pdu, uint8_t arg)
+{
+    bool first = false;
+    portENTER_CRITICAL_SAFE(&s_mux);
+    int i = 0;
+    while (i < KINDS && s_log.kinds[i].count && !(s_log.kinds[i].ctype == ctype && s_log.kinds[i].pdu == pdu)) i++;
+    if (i < KINDS) {
+        first = s_log.kinds[i].count == 0;
+        s_log.kinds[i].ctype = ctype;
+        s_log.kinds[i].pdu = pdu;
+        if (s_log.kinds[i].count < 0xFFFF) s_log.kinds[i].count++;
+    }
+    s_dirty = true;
+    portEXIT_CRITICAL_SAFE(&s_mux);
+    if (first) avlog_add(AV_PDU, ctype, pdu, arg, company);
+}
+
+void avlog_boot(void)
+{
+    static log_t old;   // static: too big for the stack
+    bool had = config_get_blob("avlog", &old, sizeof old) && old.magic == MAGIC;
+    if (had && old.saw_car) config_set_blob("avprev", &old, sizeof old);
+    memset(&s_log, 0, sizeof s_log);
+    s_log.magic = MAGIC;
+    s_log.boot = had ? old.boot + 1 : 1;
+    avlog_add(AV_BOOT, 0, 0, 0, s_log.boot);
+}
+
+// Few flash writes: new events after 5 s, counter-only changes every 2 minutes.
+void avlog_save(void)
+{
+    static uint32_t last_at;
+    static uint16_t last_n;
+    static log_t copy;
+    uint32_t t = now_ms();
+    if (!s_dirty) return;
+    bool events = s_log.n != last_n;
+    if (!(events && t - last_at >= 5000) && t - last_at < 120000) return;
+    portENTER_CRITICAL(&s_mux);
+    copy = s_log;
+    s_dirty = false;
+    portEXIT_CRITICAL(&s_mux);
+    config_set_blob("avlog", &copy, sizeof copy);
+    last_at = t;
+    last_n = copy.n;
+}
+
+static const char *pdu_name(uint8_t p)
+{
+    switch (p) {
+    case 0x10: return "GetCapabilities";
+    case 0x11: return "ListPlayerAppAttributes";
+    case 0x12: return "ListPlayerAppValues";
+    case 0x13: return "GetPlayerAppValue";
+    case 0x15: return "GetPlayerAppAttributeText";
+    case 0x17: return "InformDisplayableCharset";
+    case 0x18: return "InformBatteryStatus";
+    case 0x20: return "GetElementAttributes";
+    case 0x30: return "GetPlayStatus";
+    case 0x31: return "RegisterNotification";
+    case 0x40: return "RequestContinuingResponse";
+    case 0x41: return "AbortContinuingResponse";
+    case 0x50: return "SetAbsoluteVolume";
+    case 0x60: return "SetAddressedPlayer";
+    default: return "?";
+    }
+}
+
+static void print_one(const log_t *l, const char *title)
+{
+    printf("AVLOG %s: boot #%" PRIu32 ", car seen: %s, %u events (+%u not kept)\n", title, l->boot,
+           l->saw_car ? "yes" : "no", l->n, l->dropped);
+    for (int i = 0; i < l->n && i < EVENTS; i++) {
+        const entry_t *e = &l->e[i];
+        printf("  %7.1f s  ", e->ms / 1000.0);
+        switch (e->kind) {
+        case AV_BOOT: printf("power on\n"); break;
+        case AV_A2DP: printf("audio link %s\n", e->a ? "CONNECTED" : "disconnected"); break;
+        case AV_RC: printf("AVRCP control link %s\n", e->a ? "connected" : "disconnected"); break;
+        case AV_FEATURES: printf("head unit AVRCP features: mask 0x%" PRIx32 ", flags 0x%04x\n", e->d, e->a | e->b << 8); break;
+        case AV_PDU: printf("head unit sent %s (pdu 0x%02x, ctype %u, arg 0x%02x)\n", pdu_name(e->b), e->b, e->a, e->c); break;
+        case AV_REGISTER: printf("head unit registered for event %u\n", e->a); break;
+        case AV_QUERY: printf("track info query #%u answered\n", e->a); break;
+        case AV_CHANGED: printf("track-changed #%u sent\n", e->a); break;
+        case AV_KEY: printf("button 0x%02x from the head unit\n", e->a); break;
+        case AV_STREAM: printf("audio stream %s\n", e->a ? "started" : "suspended"); break;
+        default: printf("? kind %u\n", e->kind);
+        }
+    }
+    for (int i = 0; i < KINDS && l->kinds[i].count; i++)
+        printf("  total: %s (pdu 0x%02x, ctype %u) x%u\n", pdu_name(l->kinds[i].pdu), l->kinds[i].pdu,
+               l->kinds[i].ctype, l->kinds[i].count);
+}
+
+void avlog_print(void)
+{
+    static log_t prev, cur;
+    if (config_get_blob("avprev", &prev, sizeof prev) && prev.magic == MAGIC) print_one(&prev, "last session with the car");
+    else printf("AVLOG: no earlier session with the car stored\n");
+    portENTER_CRITICAL(&s_mux);
+    cur = s_log;
+    portEXIT_CRITICAL(&s_mux);
+    print_one(&cur, "this session");
+}
+
+void avlog_clear(void)
+{
+    config_erase("avprev");
+    config_erase("avlog");
+    printf("AVLOG cleared\n");
+}

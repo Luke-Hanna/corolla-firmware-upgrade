@@ -1,0 +1,195 @@
+diff --git a/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h b/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h
+index 90570411..0297d32f 100644
+--- a/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h
++++ b/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h
+@@ -938,6 +938,33 @@ esp_err_t esp_avrc_ct_cover_art_get_linked_thumbnail(uint8_t *image_handle);
+  */
+ esp_err_t esp_avrc_get_profile_status(esp_avrc_profile_status_t *profile_status);
+ 
++/* ---- SOEKUL patch: AVRCP target metadata --------------------------------
++ * Stock Bluedroid rejects the controller's GetElementAttributes and
++ * GetPlayStatus as a target. With this patch it answers them by calling these
++ * two hooks. Bluedroid has weak defaults (no text, playing); the application
++ * overrides them. Both run in the Bluedroid task: copy prepared text, don't
++ * block. To make the controller ask again, send ESP_AVRC_RN_TRACK_CHANGE
++ * (CHANGED) after registering it in esp_avrc_tg_set_rn_evt_cap. */
++#define ESP_AVRC_TG_SOEKUL_ATTR_MAX 200   /*!< max bytes per attribute text */
++
++/**
++ * @brief  Text for one media attribute (attr_id 1 title, 2 artist, 3 album,
++ *         4 track number, 5 number of tracks, 6 genre, 7 playing time in ms).
++ *         Write UTF-8 into buf (no terminator needed). Return its length, or
++ *         a negative value to leave the attribute out.
++ */
++int esp_avrc_tg_soekul_elem_attr(uint32_t attr_id, char *buf, int max_len);
++
++/**
++ * @brief  Current play status as esp_avrc_playback_stat_t.
++ */
++int esp_avrc_tg_soekul_play_status(void);
++
++/* SOEKUL: optional app hook, called (BTU task, keep it short) for every AVRCP vendor/metadata
++ * message the peer sends: ctype, company id, PDU id, byte 4 of the payload (e.g. capability or
++ * event id), and the local BTA AV feature mask. */
++void esp_avrc_soekul_vendor_rx(uint8_t ctype, uint32_t company_id, uint8_t pdu, uint8_t arg, uint32_t local_features);
++
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/components/bt/host/bluedroid/bta/av/bta_av_act.c b/components/bt/host/bluedroid/bta/av/bta_av_act.c
+index 42185814..5f1f58d6 100644
+--- a/components/bt/host/bluedroid/bta/av/bta_av_act.c
++++ b/components/bt/host/bluedroid/bta/av/bta_av_act.c
+@@ -47,6 +47,10 @@
+ // #include "osi/include/log.h"
+ #include "common/bt_trace.h"
+ 
++/* SOEKUL: logging hook, overridden by the app (weak default does nothing) */
++__attribute__((weak)) void esp_avrc_soekul_vendor_rx(uint8_t ctype, uint32_t company_id, uint8_t pdu, uint8_t arg, uint32_t local_features)
++{ (void)ctype; (void)company_id; (void)pdu; (void)arg; (void)local_features; }
++
+ /*****************************************************************************
+ **  Constants
+ *****************************************************************************/
+@@ -909,6 +913,11 @@ void bta_av_rc_msg(tBTA_AV_CB *p_cb, tBTA_AV_DATA *p_data)
+     }
+     /* else if this is a vendor specific command or response */
+     else if (p_data->rc_msg.opcode == AVRC_OP_VENDOR) {
++        /* SOEKUL: let the app log every vendor/metadata message the peer sends */
++        esp_avrc_soekul_vendor_rx(p_data->rc_msg.msg.hdr.ctype, p_vendor->company_id,
++                                  (p_vendor->vendor_len > 0 && p_vendor->p_vendor_data) ? p_vendor->p_vendor_data[0] : 0xff,
++                                  (p_vendor->vendor_len > 4 && p_vendor->p_vendor_data) ? p_vendor->p_vendor_data[4] : 0xff,
++                                  (UINT32)p_cb->features);
+         /* set up for callback */
+         av.vendor_cmd.code = p_data->rc_msg.msg.hdr.ctype;
+         av.vendor_cmd.company_id = p_vendor->company_id;
+diff --git a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c b/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c
+index 0f5e2298..9575e764 100644
+--- a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c
++++ b/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c
+@@ -36,6 +36,18 @@ static void handle_rc_metamsg_cmd ( tBTA_AV_META_MSG *p_meta_msg);
+ static void handle_rc_metamsg_rsp ( tBTA_AV_META_MSG *p_remote_rsp);
+ static void btc_rc_upstreams_evt(UINT16 event, tAVRC_COMMAND *pavrc_cmd, UINT8 ctype, UINT8 label);
+ 
++/* SOEKUL patch: defaults for the AVRCP target metadata hooks (esp_avrc_api.h) */
++__attribute__((weak)) int esp_avrc_tg_soekul_elem_attr(uint32_t attr_id, char *buf, int max_len)
++{
++    (void)attr_id; (void)buf; (void)max_len;
++    return -1;
++}
++
++__attribute__((weak)) int esp_avrc_tg_soekul_play_status(void)
++{
++    return ESP_AVRC_PLAYBACK_PLAYING;
++}
++
+ /*****************************************************************************
+ **  Static variables
+ ******************************************************************************/
+@@ -77,7 +89,7 @@ const static uint16_t cs_psth_dft_supported_cmd[8] = {0};
+ static uint16_t s_psth_supported_cmd[8];
+ 
+ const static uint16_t cs_rn_allowed_evt = \
+-        0x2000; /* bit mask: 0=rsvd, 1=play_status, 2=track_chg, 3=reached_end,
++        0x2006; /* SOEKUL: + play_status, track_chg (was 0x2000) */ /* bit mask: 0=rsvd, 1=play_status, 2=track_chg, 3=reached_end,
+                              4=reached_start, 5=pos_chg, 6=batt_status, 7=sys_status_chg,
+                              8=player_app_setting, 9=now_playing_content, 10=avail_players, 11=addressed_player,
+                              12=UID, 13=volume_chg */
+@@ -883,11 +895,81 @@ static void btc_rc_upstreams_evt(UINT16 event, tAVRC_COMMAND *pavrc_cmd, UINT8 c
+         btc_avrc_tg_cb_to_app(ESP_AVRC_TG_SET_PLAYER_APP_VALUE_EVT, &param);
+     }
+     break;
+-    case AVRC_PDU_GET_PLAY_STATUS:
+-    case AVRC_PDU_GET_ELEMENT_ATTR:
++    case AVRC_PDU_GET_ELEMENT_ATTR: {
++        /* SOEKUL patch: answer the controller's GetElementAttributes with text
++         * from the application (esp_avrc_tg_soekul_elem_attr), instead of
++         * rejecting it. NumAttributes 0 means "all attributes". */
++        static char text[AVRC_MAX_ELEM_ATTR_SIZE][ESP_AVRC_TG_SOEKUL_ATTR_MAX];
++        tAVRC_ATTR_ENTRY attrs[AVRC_MAX_ELEM_ATTR_SIZE];
++        UINT32 want[AVRC_MAX_ELEM_ATTR_SIZE];
++        UINT8 nwant = 0, n = 0;
++        if (pavrc_cmd->get_elem_attrs.num_attr == 0) {
++            for (UINT32 id = AVRC_MEDIA_ATTR_ID_TITLE; id <= AVRC_MEDIA_ATTR_ID_PLAYING_TIME; id++) {
++                want[nwant++] = id;
++            }
++        } else {
++            for (UINT8 i = 0; i < pavrc_cmd->get_elem_attrs.num_attr && nwant < AVRC_MAX_ELEM_ATTR_SIZE; i++) {
++                want[nwant++] = pavrc_cmd->get_elem_attrs.attrs[i];
++            }
++        }
++        for (UINT8 i = 0; i < nwant; i++) {
++            if (!AVRC_IS_VALID_MEDIA_ATTRIBUTE(want[i]) || want[i] == AVRC_MEDIA_ATTR_ID_COVER_ART) {
++                continue;
++            }
++            int len = esp_avrc_tg_soekul_elem_attr(want[i], text[n], ESP_AVRC_TG_SOEKUL_ATTR_MAX);
++            if (len < 0) {
++                continue;
++            }
++            if (len > ESP_AVRC_TG_SOEKUL_ATTR_MAX) {
++                len = ESP_AVRC_TG_SOEKUL_ATTR_MAX;
++            }
++            attrs[n].attr_id = want[i];
++            attrs[n].name.charset_id = AVRC_CHARSET_ID_UTF8;
++            attrs[n].name.str_len = (UINT16)len;
++            attrs[n].name.p_str = (UINT8 *)text[n];
++            n++;
++        }
++        tAVRC_RESPONSE avrc_rsp;
++        memset(&avrc_rsp, 0, sizeof(avrc_rsp));
++        avrc_rsp.get_elem_attrs.pdu = AVRC_PDU_GET_ELEMENT_ATTR;
++        avrc_rsp.get_elem_attrs.opcode = opcode_from_pdu(AVRC_PDU_GET_ELEMENT_ATTR);
++        avrc_rsp.get_elem_attrs.status = AVRC_STS_NO_ERROR;
++        avrc_rsp.get_elem_attrs.num_attr = n;
++        avrc_rsp.get_elem_attrs.p_attrs = attrs;
++        BTC_TRACE_EVENT("%s() GET_ELEMENT_ATTR: %d asked, %d answered", __FUNCTION__, nwant, n);
++        send_metamsg_rsp(btc_rc_cb.rc_handle, label, ctype, &avrc_rsp);
++    }
++    break;
++    case AVRC_PDU_GET_PLAY_STATUS: {
++        /* SOEKUL patch: report play state (length/position unknown) */
++        tAVRC_RESPONSE avrc_rsp;
++        memset(&avrc_rsp, 0, sizeof(avrc_rsp));
++        avrc_rsp.get_play_status.pdu = AVRC_PDU_GET_PLAY_STATUS;
++        avrc_rsp.get_play_status.opcode = opcode_from_pdu(AVRC_PDU_GET_PLAY_STATUS);
++        avrc_rsp.get_play_status.status = AVRC_STS_NO_ERROR;
++        avrc_rsp.get_play_status.song_len = 0xFFFFFFFF;
++        avrc_rsp.get_play_status.song_pos = 0xFFFFFFFF;
++        avrc_rsp.get_play_status.play_status = (UINT8)esp_avrc_tg_soekul_play_status();
++        send_metamsg_rsp(btc_rc_cb.rc_handle, label, ctype, &avrc_rsp);
++    }
++    break;
++    /* SOEKUL: AVRCP 1.3 controllers (head units) often send these before asking for track
++     * info, and some stop when they are rejected: accept them, and report no player settings. */
+     case AVRC_PDU_INFORM_DISPLAY_CHARSET:
++    case AVRC_PDU_INFORM_BATTERY_STAT_OF_CT:
++    case AVRC_PDU_LIST_PLAYER_APP_ATTR: {
++        tAVRC_RESPONSE avrc_rsp;
++        memset(&avrc_rsp, 0, sizeof(avrc_rsp));
++        avrc_rsp.rsp.pdu = pavrc_cmd->pdu;
++        avrc_rsp.rsp.opcode = opcode_from_pdu(pavrc_cmd->pdu);
++        avrc_rsp.rsp.status = AVRC_STS_NO_ERROR;
++        if (pavrc_cmd->pdu == AVRC_PDU_LIST_PLAYER_APP_ATTR) {
++            avrc_rsp.list_app_attr.num_attr = 0;
++        }
++        send_metamsg_rsp(btc_rc_cb.rc_handle, label, ctype, &avrc_rsp);
++    }
++    break;
+     //todo: check the valid response for these PDUs
+-    case AVRC_PDU_LIST_PLAYER_APP_ATTR:
+     case AVRC_PDU_LIST_PLAYER_APP_VALUES:
+     case AVRC_PDU_GET_CUR_PLAYER_APP_VALUE:
+     case AVRC_PDU_GET_PLAYER_APP_ATTR_TEXT:
+@@ -1720,6 +1802,12 @@ static void btc_avrc_tg_send_rn_rsp(esp_avrc_rn_event_ids_t event_id, esp_avrc_r
+     case ESP_AVRC_RN_VOLUME_CHANGE:
+         avrc_rsp.reg_notif.param.volume = param->volume;
+         break;
++    case ESP_AVRC_RN_PLAY_STATUS_CHANGE: /* SOEKUL */
++        avrc_rsp.reg_notif.param.play_status = param->playback;
++        break;
++    case ESP_AVRC_RN_TRACK_CHANGE: /* SOEKUL */
++        memcpy(avrc_rsp.reg_notif.param.track, param->elm_id, AVRC_UID_SIZE);
++        break;
+     // todo: implement other event notifications
+     default:
+         BTC_TRACE_WARNING("%s : Unhandled event ID : 0x%x", __FUNCTION__, event_id);

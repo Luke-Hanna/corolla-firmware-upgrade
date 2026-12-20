@@ -1,0 +1,87 @@
+// Car-side board: the head unit's Bluetooth music source.
+//
+//   phone-side board --I2S--> audio.c ring --A2DP--> head unit          (bt.c)
+//   head unit --AVRCP buttons--> link KEY --> phone-side board --> phone (phone.c)
+//   GPS + phone track info --> navdata.c --> AVRCP track info --> head unit screen
+//
+// USB (UART0) is the console: ~help. docs/bridge.md describes the whole bridge.
+
+#include <stdio.h>
+
+#include "audio.h"
+#include "avlog.h"
+#include "bt.h"
+#include "config.h"
+#include "console.h"
+#include "driver/uart.h"
+#include "driver/uart_vfs.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "gps.h"
+#include "navdata.h"
+#include "nvs_flash.h"
+#include "phone.h"
+
+#define FW_VERSION "car-2.0"
+
+// AVRCP button codes (AV/C panel subunit operation ids)
+#define KEY_PLAY     0x44
+#define KEY_STOP     0x45
+#define KEY_PAUSE    0x46
+#define KEY_FORWARD  0x4B
+#define KEY_BACKWARD 0x4C
+
+static void on_car_key(uint8_t key)
+{
+    switch (key) {
+    case KEY_PLAY: phone_key("PLAY"); bt_start_stream(); break;
+    case KEY_PAUSE:
+    case KEY_STOP: phone_key("PAUSE"); break;
+    case KEY_FORWARD: phone_key("NEXT"); break;
+    case KEY_BACKWARD: phone_key("PREV"); break;
+    default: printf("#head unit button 0x%02x (not used)\n", key); return;
+    }
+}
+
+void app_main(void)
+{
+    esp_err_t e = nvs_flash_init();
+    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        nvs_flash_init();
+    }
+    uart_driver_install(UART_NUM_0, 4096, 4096, 0, NULL, 0);
+    uart_vfs_dev_use_driver(UART_NUM_0);
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    esp_log_level_set("*", ESP_LOG_WARN);
+    printf("\n#SOEKUL bridge %s (car side)\n", FW_VERSION);
+
+    config_t cfg;
+    config_load(&cfg);
+    avlog_boot();
+    phone_start();
+    printf("#GPS %s\n", gps_start() ? "configured: 10 Hz" : "NOT ANSWERING");
+    printf("#I2S input %s\n", audio_start() ? "running" : "FAILED");
+    bt_start(&cfg, on_car_key);
+    console_start();
+
+    uint32_t last_meta = 0, last_report = 0;
+    for (;;) {
+        uint32_t t = (uint32_t)(esp_timer_get_time() / 1000);
+        if (t - last_meta >= 200 && !phone_bridging()) {   // 5 Hz
+            navdata_t m;
+            navdata_build(&m, console_test_mode());
+            bt_set_meta(&m);
+            last_meta = t;
+        }
+        bt_tick();
+        avlog_save();
+        if (t - last_report >= 30000 && !phone_bridging()) {
+            console_report();
+            last_report = t;
+        }
+        vTaskDelay(pdMS_TO_TICKS(20));
+    }
+}

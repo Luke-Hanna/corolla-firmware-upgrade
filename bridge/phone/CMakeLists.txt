@@ -1,0 +1,5 @@
+# Phone-side bridge firmware (ESP-IDF 6.1.1). Stock Bluedroid is enough here.
+cmake_minimum_required(VERSION 3.16)
+set(EXTRA_COMPONENT_DIRS ../common)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(bridge-phone)

@@ -1,0 +1,26 @@
+// AVRCP flight recorder: what the head unit did over Bluetooth, kept in NVS across
+// power-off so it can be read at the desk after a drive (console: ~avlog).
+//
+// Two records: this power-on session, and the last earlier session that saw the car.
+#pragma once
+#include <stdint.h>
+
+typedef enum {
+    AV_BOOT = 1,    // d = boot number
+    AV_A2DP,        // a = connected
+    AV_RC,          // a = AVRCP control link connected
+    AV_FEATURES,    // a/b = controller feature flags (lo/hi), d = feature mask
+    AV_PDU,         // first message of each kind: a = ctype, b = PDU, c = first arg, d = company
+    AV_REGISTER,    // a = event id the head unit registered for
+    AV_QUERY,       // a = n-th track info query answered
+    AV_CHANGED,     // a = n-th track-changed notification sent
+    AV_KEY,         // a = AVRCP button code
+    AV_STREAM,      // a = audio stream started (1) / suspended (0)
+} av_kind_t;
+
+void avlog_boot(void);                                       // call once after NVS is up
+void avlog_add(av_kind_t kind, uint8_t a, uint8_t b, uint8_t c, uint32_t d);
+void avlog_pdu(uint8_t ctype, uint32_t company, uint8_t pdu, uint8_t arg);  // every vendor message
+void avlog_save(void);                                       // call from the main loop
+void avlog_print(void);
+void avlog_clear(void);
