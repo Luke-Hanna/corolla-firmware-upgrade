@@ -14,6 +14,7 @@
 #include "driver/i2s_std.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_timer.h"
 
 #define RING    8192u   // frames (~186 ms), power of two
 #define TARGET  3072u   // ~70 ms of latency
@@ -23,6 +24,7 @@ static uint32_t s_ring[RING];                 // one 16-bit stereo frame per wor
 static atomic_uint s_w, s_r;
 static i2s_chan_handle_t s_rx;
 static volatile uint32_t s_i2s_frames, s_out_frames, s_under, s_over, s_drops, s_dups;
+static volatile uint32_t s_jumps, s_jump_frames, s_stalls, s_max_stall_ms, s_last_pull_ms;
 
 static void i2s_task(void *arg)
 {
@@ -66,7 +68,17 @@ int32_t audio_pull(uint8_t *data, int32_t len)
     uint32_t r = atomic_load_explicit(&s_r, memory_order_relaxed);
     uint32_t avail = atomic_load_explicit(&s_w, memory_order_acquire) - r;
 
+    uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
+    uint32_t gap = now - s_last_pull_ms;
+    if (s_last_pull_ms && gap > 60 && gap < 5000) {
+        s_stalls++;
+        if (gap > s_max_stall_ms) s_max_stall_ms = gap;
+    }
+    s_last_pull_ms = now;
+
     if (avail > TARGET + 3 * SLACK) {                 // e.g. filled up while no car was connected
+        s_jumps++;
+        s_jump_frames += avail - TARGET;
         r += avail - TARGET;
         avail = TARGET;
     } else if (avail > TARGET + SLACK && avail > want) {
@@ -101,4 +113,8 @@ void audio_stats(audio_stats_t *o)
     o->overruns = s_over;
     o->drops = s_drops;
     o->dups = s_dups;
+    o->jumps = s_jumps;
+    o->jump_frames = s_jump_frames;
+    o->stalls = s_stalls;
+    o->max_stall_ms = s_max_stall_ms;
 }

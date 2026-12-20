@@ -129,8 +129,8 @@ static void print_one(const log_t *l, const char *title)
         case AV_CHANGED: printf("track-changed #%u sent\n", e->a); break;
         case AV_KEY: printf("button 0x%02x from the head unit\n", e->a); break;
         case AV_STREAM: printf("audio stream %s\n", e->a ? "started" : "suspended"); break;
-        case AV_AUDIO: printf("audio trouble in the last 30 s: %u underruns, %u overflows%s, %" PRIu32 " frames sent (44100 = 1 s)\n",
-                              e->a, e->b, e->c ? ", NO input from the phone side" : "", e->d); break;
+        case AV_AUDIO: printf("audio trouble in the last 30 s: %u cuts, %u underruns, %u overflows, %" PRIu32 " stalls (longest so far %" PRIu32 " ms)%s\n",
+                              e->c >> 1, e->a, e->b, e->d >> 16, e->d & 0xFFFF, (e->c & 1) ? ", NO input from the phone side" : ""); break;
         case AV_RC_INIT: printf("bridge opened AVRCP itself (head unit had not, after %" PRIu32 " s)\n", e->d / 1000); break;
         default: printf("? kind %u\n", e->kind);
         }

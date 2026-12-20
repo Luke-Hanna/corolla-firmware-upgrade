@@ -87,9 +87,11 @@ void app_main(void)
             bt_status(&b);
             uint32_t under = a1.underruns - a0.underruns, over = a1.overruns - a0.overruns;
             bool no_input = a1.i2s_frames == a0.i2s_frames;
-            if (b.streaming && last_audio && (under || over || no_input))
-                avlog_add(AV_AUDIO, under > 255 ? 255 : under, over > 255 ? 255 : over, no_input,
-                          a1.out_frames - a0.out_frames);
+            uint32_t jumps = a1.jumps - a0.jumps, stalls = a1.stalls - a0.stalls;
+            if (b.streaming && last_audio && (under || over || no_input || jumps))
+                avlog_add(AV_AUDIO, under > 255 ? 255 : under, over > 255 ? 255 : over,
+                          (no_input ? 1 : 0) | (jumps > 127 ? 127 : jumps) << 1,
+                          (stalls > 0xFFFF ? 0xFFFF : stalls) << 16 | (a1.max_stall_ms > 0xFFFF ? 0xFFFF : a1.max_stall_ms));
             a0 = a1;
             last_audio = t;
         }

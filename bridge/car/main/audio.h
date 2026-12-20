@@ -10,6 +10,10 @@ typedef struct {
     uint32_t underruns;     // encoder asked for more than there was (silence inserted)
     uint32_t overruns;      // ring was full (newest audio dropped)
     uint32_t drops, dups;   // single-frame clock-drift corrections
+    uint32_t jumps;         // buffer far too full: skipped ahead (an audible cut)
+    uint32_t jump_frames;   // frames thrown away by those jumps
+    uint32_t stalls;        // the encoder did not pull for > 60 ms
+    uint32_t max_stall_ms;  // longest such pause
 } audio_stats_t;
 
 bool audio_start(void);
