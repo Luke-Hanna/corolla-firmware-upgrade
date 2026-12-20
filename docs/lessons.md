@@ -54,6 +54,9 @@ All of these pass a desktop glance and fail in use:
 - Stock Bluedroid can't answer GetElementAttributes as an AVRCP target. The
   head unit asks, gets "not implemented", and shows nothing. A small
   Bluedroid patch with weak hooks fixed it without forking the stack.
+- Watch the heap while streaming, not at idle. Idle had 84 KB free; a link
+  pause filled Bluedroid's A2DP queue (27 x 4 KB) and left 44 bytes. Bigger
+  app buffers make it worse; smaller stack packets fixed it.
 - Let the car open AVRCP. Bluedroid opens it itself 3.5 s after the audio
   stream; the head unit then never read our record and used us as a plain
   remote (PLAY only). Check `~avlog` for who opened it.

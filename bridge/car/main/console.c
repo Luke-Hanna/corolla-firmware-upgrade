@@ -66,8 +66,9 @@ void console_report(void)
     printf("  audio  in %lu  out %lu  fill %lu  under %lu  over %lu  drift -%lu/+%lu\n",
            (unsigned long)a.i2s_frames, (unsigned long)a.out_frames, (unsigned long)a.fill,
            (unsigned long)a.underruns, (unsigned long)a.overruns, (unsigned long)a.drops, (unsigned long)a.dups);
-    printf("  pulls  stalls>60ms %lu (longest %lu ms)  jumps %lu (%lu frames cut)\n", (unsigned long)a.stalls,
-           (unsigned long)a.max_stall_ms, (unsigned long)a.jumps, (unsigned long)a.jump_frames);
+    printf("  pulls  stalls>60ms %lu (longest %lu ms)  jumps %lu (%lu frames cut)  heap %lu free, %lu min\n",
+           (unsigned long)a.stalls, (unsigned long)a.max_stall_ms, (unsigned long)a.jumps, (unsigned long)a.jump_frames,
+           (unsigned long)esp_get_free_heap_size(), (unsigned long)esp_get_minimum_free_heap_size());
     printf("  gps    %lu fixes  %s  sats %u  tracked %u  best %u dBHz", (unsigned long)g.pvt_count,
            have_fix && f.ok ? "FIX" : "no fix", have_fix ? f.sats : 0, g.tracked, g.best_cno);
     if (have_fix && f.ok)

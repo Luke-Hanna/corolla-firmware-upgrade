@@ -4,6 +4,13 @@
 // SBC encoder), lock-free. The phone side's I2S clock and the head unit's A2DP clock
 // drift apart slowly, so the consumer keeps the fill level near TARGET by dropping or
 // repeating one frame per pull. One frame in ~1000 is inaudible; an underrun is not.
+//
+// The encoder pauses when the radio link is busy (hundreds of ms in the car), then
+// catches up: Bluedroid keeps count of what it owes and pulls the backlog over the
+// next ticks. So the ring must hold a pause's worth, and the consumer must not skip
+// ahead after one (that threw away the audio the stack was about to catch up on:
+// the cuts heard every couple of seconds). It skips only when the ring is all but
+// full, e.g. after running with no car connected.
 
 #include "audio.h"
 
@@ -14,10 +21,13 @@
 #include "driver/i2s_std.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_heap_caps.h"
 #include "esp_timer.h"
 
-#define RING    8192u   // frames (~186 ms), power of two
-#define TARGET  3072u   // ~70 ms of latency
+#define RING    8192u   // frames (~186 ms), power of two. Bigger does not fit: at 12288
+                        // Bluedroid was left 7 KB of heap and stalled for seconds.
+#define TARGET  2048u   // ~46 ms: above one 30 ms encoder tick (1323 frames), and leaves
+                        // ~140 ms of room for a link pause before anything is lost
 #define SLACK   1024u
 
 static uint32_t s_ring[RING];                 // one 16-bit stereo frame per word
@@ -76,7 +86,7 @@ int32_t audio_pull(uint8_t *data, int32_t len)
     }
     s_last_pull_ms = now;
 
-    if (avail > TARGET + 3 * SLACK) {                 // e.g. filled up while no car was connected
+    if (avail > RING - SLACK) {                       // all but full: e.g. no car was connected
         s_jumps++;
         s_jump_frames += avail - TARGET;
         r += avail - TARGET;

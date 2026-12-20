@@ -117,6 +117,25 @@ index 42185814..56779c9a 100644
                      rc_handle = bta_av_rc_create(p_cb, AVCT_INT, (UINT8)(p_scb->hdi + 1), p_lcb->lidx);
                      if (rc_handle < BTA_AV_NUM_RCB) {
                          p_cb->rcb[rc_handle].peer_features = peer_features;
+diff --git a/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_a2dp_source.c b/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_a2dp_source.c
+index 8313a65f..bd6684ff 100644
+--- a/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_a2dp_source.c
++++ b/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_a2dp_source.c
+@@ -82,7 +82,13 @@ enum {
+ #define MAX_PCM_FRAME_NUM_PER_TICK             21 // 14 for 20ms
+ #endif
+ 
+-#define BTC_MEDIA_AA_BUF_SIZE                  (4096+16)
++/* SOEKUL: was 4096+16. Up to MAX_OUTPUT_A2DP_SRC_FRAME_QUEUE_SZ (27) of these wait
++ * in TxAaQ while the radio link is busy: 27 x 4 KB = 110 KB, more than the heap an
++ * ESP32 has left with Bluedroid running (~84 KB). Every brief link pause then ran the
++ * heap dry and turned into seconds of stalls and lost audio. The packet is limited to
++ * this buffer (TxAaMtuSize), so 1200 bytes still fits a 1008-byte L2CAP MTU and the
++ * queue peaks near 32 KB. */
++#define BTC_MEDIA_AA_BUF_SIZE                  (1200)
+ 
+ #ifndef BTC_MEDIA_BITRATE_STEP
+ #define BTC_MEDIA_BITRATE_STEP                 5
 diff --git a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c b/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c
 index 0f5e2298..9575e764 100644
 --- a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c

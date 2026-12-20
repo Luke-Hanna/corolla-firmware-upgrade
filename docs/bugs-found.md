@@ -60,6 +60,14 @@ Found in the new code during the rewrite and fixed before commit:
   overtook it, and a stale walk swallowed later mode changes.
 - A fixed-depth map clip replaced the NAV text fields.
 - A global `W` (the walk) overwrote the layout width `W`.
+- Audio dropouts every couple of seconds (car and bench): Bluedroid's A2DP
+  source queues up to 27 packets while the link is busy, and allocated 4 KB
+  for each (110 KB) with ~84 KB of heap free. Every short link pause ran the
+  heap dry (44 bytes left), which turned into seconds-long stalls. On top,
+  the car side skipped ahead after each pause, throwing away the audio the
+  stack was about to catch up on. Fixed: 1200-byte packet buffers (patch;
+  the packet size follows the buffer), skip only when the ring is full,
+  target fill 46 ms. Bench: lowest heap 19.5 KB instead of 44 bytes.
 - The car side registered its AVRCP target callback after `esp_avrc_tg_init`.
   Init finishes on the BT task, so the "init done" event (where the
   notification capabilities are set) could be lost: `notify OFF`, and the
