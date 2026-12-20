@@ -25,6 +25,10 @@ typedef enum {
 
 void avlog_boot(void);                                       // call once after NVS is up
 void avlog_add(av_kind_t kind, uint8_t a, uint8_t b, uint8_t c, uint32_t d);
+
+typedef enum { AVM_DATA, AVM_SENT, AVM_BLOCKED, AVM_ANSWERED } av_meta_t;
+// track-info timing summary (ms: for AVM_ANSWERED, CHANGED -> GetElementAttributes)
+void avlog_meta(av_meta_t what, uint32_t ms);
 void avlog_pdu(uint8_t ctype, uint32_t company, uint8_t pdu, uint8_t arg);  // every vendor message
 void avlog_save(void);                                       // call from the main loop
 void avlog_print(void);

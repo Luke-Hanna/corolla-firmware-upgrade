@@ -38,7 +38,10 @@ static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
 void gpslog_boot(void)
 {
-    if (config_get_blob("gpslog", &s_prev, sizeof s_prev) && s_prev.magic == MAGIC && s_prev.n > 0) {
+    // keep the last session worth keeping: one with a fix or over a minute long, so a
+    // few board resets on the desk (each serial connection is one) do not replace a drive
+    if (config_get_blob("gpslog", &s_prev, sizeof s_prev) && s_prev.magic == MAGIC &&
+        (s_prev.first_fix_s != 0xFFFF || s_prev.n >= 3)) {
         config_set_blob("gpsprev", &s_prev, sizeof s_prev);
         s_have_prev = true;
     } else {

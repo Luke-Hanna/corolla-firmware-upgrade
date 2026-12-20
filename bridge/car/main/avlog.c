@@ -9,7 +9,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 
-#define MAGIC  0x32415641u    // "AVA2"; records from the first firmware ("AVP1") are ignored
+#define MAGIC  0x33415641u    // "AVA3" (meta summary added); older records are ignored
 #define EVENTS 48
 #define KINDS  12
 
@@ -25,6 +25,14 @@ typedef struct {
     uint8_t saw_car, pad[3];
     entry_t e[EVENTS];
     struct { uint8_t ctype, pdu; uint16_t count; } kinds[KINDS];
+    // track info: how fast does a change reach the head unit?
+    uint32_t until_ms;          // session seen until (last save)
+    uint16_t data_changes;      // the data string changed
+    uint16_t sent;              // TRACK_CHANGED sent
+    uint16_t answered;          // ...and the head unit then read the track info
+    uint16_t delay[5];          // CHANGED -> read: <0.5 s, <1 s, <2 s, <5 s, more
+    uint16_t delay_max_ms;
+    uint16_t blocked;           // a change waited because the unit had not re-registered
 } log_t;
 
 static log_t s_log;
@@ -60,6 +68,25 @@ void avlog_pdu(uint8_t ctype, uint32_t company, uint8_t pdu, uint8_t arg)
     if (first) avlog_add(AV_PDU, ctype, pdu, arg, company);
 }
 
+static void inc16(uint16_t *v) { if (*v < 0xFFFF) (*v)++; }
+
+void avlog_meta(av_meta_t what, uint32_t ms)
+{
+    portENTER_CRITICAL_SAFE(&s_mux);
+    switch (what) {
+    case AVM_DATA:    inc16(&s_log.data_changes); break;
+    case AVM_SENT:    inc16(&s_log.sent); break;
+    case AVM_BLOCKED: inc16(&s_log.blocked); break;
+    case AVM_ANSWERED:
+        inc16(&s_log.answered);
+        inc16(&s_log.delay[ms < 500 ? 0 : ms < 1000 ? 1 : ms < 2000 ? 2 : ms < 5000 ? 3 : 4]);
+        if (ms > s_log.delay_max_ms) s_log.delay_max_ms = ms > 0xFFFF ? 0xFFFF : ms;
+        break;
+    }
+    s_dirty = true;
+    portEXIT_CRITICAL_SAFE(&s_mux);
+}
+
 void avlog_boot(void)
 {
     static log_t old;   // static: too big for the stack
@@ -82,6 +109,7 @@ void avlog_save(void)
     bool events = s_log.n != last_n;
     if (!(events && t - last_at >= 5000) && t - last_at < 120000) return;
     portENTER_CRITICAL(&s_mux);
+    s_log.until_ms = t;
     copy = s_log;
     s_dirty = false;
     portEXIT_CRITICAL(&s_mux);
@@ -143,6 +171,10 @@ static void print_one(const log_t *l, const char *title)
     for (int i = 0; i < KINDS && l->kinds[i].count; i++)
         printf("  total: %s (pdu 0x%02x, ctype %u) x%u\n", pdu_name(l->kinds[i].pdu), l->kinds[i].pdu,
                l->kinds[i].ctype, l->kinds[i].count);
+    printf("  track info over %" PRIu32 " s: data changed %u x, change sent %u x (%u waited for the unit), read after %u\n",
+           l->until_ms / 1000, l->data_changes, l->sent, l->blocked, l->answered);
+    printf("  change -> read: <0.5 s %u, <1 s %u, <2 s %u, <5 s %u, longer %u; longest %u ms\n", l->delay[0], l->delay[1],
+           l->delay[2], l->delay[3], l->delay[4], l->delay_max_ms);
 }
 
 void avlog_print(void)

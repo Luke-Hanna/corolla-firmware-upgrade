@@ -51,6 +51,8 @@ static struct {
     volatile bool notify_ok, track_reg, play_reg;
     volatile uint32_t queries, registrations, changes, keys;
     volatile uint8_t car_volume;
+    volatile uint32_t changed_at;           // last TRACK_CHANGED, until the unit reads the info (0 after)
+    volatile bool blocked_noted;
 } s = {.car_volume = 0x7f};
 
 // current track info; read by the Bluetooth task through the hooks
@@ -124,6 +126,10 @@ int esp_avrc_tg_soekul_elem_attr(uint32_t id, char *buf, int max)
     }
     portEXIT_CRITICAL(&s_meta_mux);
     if (id == ATTR_TITLE && s.queries <= 3) avlog_add(AV_QUERY, (uint8_t)s.queries, 0, 0, 0);
+    if (id == ATTR_TITLE && s.changed_at) {
+        avlog_meta(AVM_ANSWERED, now_ms() - s.changed_at);
+        s.changed_at = 0;
+    }
     if (id < 8 && !(asked & 1u << id)) {    // which fields the head unit reads, and what it got
         asked |= 1u << id;
         avlog_add(AV_ATTR, (uint8_t)id, n < 0 ? 0 : n > 255 ? 255 : (uint8_t)n, 0, 0);
@@ -326,6 +332,7 @@ static void tg_cb(esp_avrc_tg_cb_event_t ev, esp_avrc_tg_cb_param_t *p)
         s.rc = p->conn_stat.connected;
         avlog_add(AV_RC, s.rc, 0, 0, 0);
         s.track_reg = s.play_reg = false;   // registrations end with the link
+        s.changed_at = 0;
         if (s.rc) {
             esp_avrc_psth_bit_mask_t keys = {0};
             esp_avrc_tg_get_psth_cmd_filter(ESP_AVRC_PSTH_FILTER_ALLOWED_CMD, &keys);
@@ -414,6 +421,7 @@ void bt_set_meta(const navdata_t *m)
     if (changed) s_meta_dirty = true;
     if (play) s_play_dirty = true;
     portEXIT_CRITICAL(&s_meta_mux);
+    if (changed) avlog_meta(AVM_DATA, 0);
 }
 
 static void send_notifications(void)
@@ -427,8 +435,15 @@ static void send_notifications(void)
         esp_avrc_tg_send_rn_rsp(ESP_AVRC_RN_PLAY_STATUS_CHANGE, ESP_AVRC_RN_RSP_CHANGED, &rn);
     }
     uint32_t t = now_ms();
+    if (s_meta_dirty && !s.track_reg && s.rc && !s.blocked_noted) {
+        s.blocked_noted = true;             // once per change: the unit has not re-registered yet
+        avlog_meta(AVM_BLOCKED, 0);
+    }
     if (s_meta_dirty && s.track_reg && t - s_last_change >= NOTIFY_MIN_MS) {
         s.track_reg = false;
+        s.blocked_noted = false;
+        s.changed_at = t ? t : 1;
+        avlog_meta(AVM_SENT, 0);
         s_meta_dirty = false;
         s_last_change = t;
         s.changes++;
