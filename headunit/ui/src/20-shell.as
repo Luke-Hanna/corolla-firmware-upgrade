@@ -95,6 +95,45 @@ function R_mode_changed(mode, old)
    R_show(name);
 }
 
+// Caution screens (22 start-up caution, 23-25 language / legal pages, 26 SD
+// card notice) are answered automatically and never shown: AGREE on the
+// start-up caution, "do not show again" on the SD notice, BACK on the rest.
+// The first answer waits 400 ms (the unit ignores commands sent the instant
+// a mode arrives) and repeats every 1.5 s. If the unit is still there after 5
+// tries the page is shown so it can be answered by hand.
+var AG = {mode: "", next: 0, tries: 0, gaveUp: false};
+
+function AG_answer(mode)
+{
+   if (mode == "22") return "04100";      // I agree
+   if (mode == "26") return "04131";      // SD notice: do not show again
+   return "04102";                        // back
+}
+
+function AG_tick()
+{
+   var n = parseInt(S.mode, 10);
+   if (!(n >= 22 && n <= 26)) { AG.mode = ""; return; }
+   var now = getTimer();
+   if (AG.mode != S.mode)
+   {
+      AG.mode = S.mode;
+      AG.tries = 0;
+      AG.gaveUp = false;
+      AG.next = now + 400;
+   }
+   if (AG.gaveUp || S.alt != 0 || now < AG.next) return;
+   if (AG.tries >= 5)
+   {
+      AG.gaveUp = true;
+      R_takeover_check();
+      return;
+   }
+   AG.tries++;
+   AG.next = now + 1500;
+   U_cmd(AG_answer(S.mode));
+}
+
 // full-screen pages that replace the shell
 function R_takeover_check()
 {
@@ -102,7 +141,7 @@ function R_takeover_check()
    var n = parseInt(S.mode, 10);
    if (S.stat >= 2 && S.stat <= 6) want = "UPDATE";
    else if (S.mode == "27") want = "CAMERA";
-   else if ((n >= 22 && n <= 26) || n == 28) want = "AGREE";
+   else if (n == 28 || (n >= 22 && n <= 26 && AG.gaveUp)) want = "AGREE";
    if (want == R.takeover) return;
    L_take.c.removeMovieClip();
    R.takeover = want;

@@ -14,7 +14,7 @@ As of release 51.0829 (program 4.83), December 2026.
 
 - `gavn`: 13 unit tests; a card built from the stock image passes `verify`
   (all four DATs at 51.0829, checksums OK, only the allowed windows changed).
-- UI: 87 scripted checks against the native model, plus a visual review of
+- UI: 90 scripted checks against the native model, plus a visual review of
   every screen.
 - Bridge: both firmwares build against the patched ESP-IDF; link protocol and
   navdata host tests pass; the three AVRCP hooks resolve to the car side's code.
@@ -23,8 +23,8 @@ As of release 51.0829 (program 4.83), December 2026.
 
 ## To test in the car
 
-1. **Start-up:** the caution screen shows as SOEKUL's AGREE page, and
-   AGREE leaves it.
+1. **Start-up:** no caution screen; the shell appears directly (the caution
+   is agreed to in the background within ~half a second).
 2. **Bluetooth menu:** MORE › BLUETOOTH reaches the device list (the
    SYSTEM page shows the walk's trail if not).
 3. **Pairing the new bridge firmware:** the pairing popup shows the

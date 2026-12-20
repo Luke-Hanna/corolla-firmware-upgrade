@@ -68,7 +68,8 @@ The native side decides which screen is current and says so in every
 | 17 / 18 | Bluetooth audio / audio off | MUSIC |
 | 20 | sound settings | SOUND |
 | 21 | opening animation | ignored |
-| 22–26, 28 | agreement / caution screens | AGREE takeover |
+| 22–26 | agreement / caution screens | answered automatically, not shown |
+| 28 | agreement progress | AGREE takeover |
 | 27 | reverse camera | CAMERA takeover |
 | 30–47 | per-source settings | NATIVE fallback |
 | 50 / 71 | INFO menu / INFO › Bluetooth | steps of the Bluetooth walk |
@@ -124,6 +125,10 @@ labels. SOEKUL draws the native labels when given, else its defaults.
 The caution screen after start-up, and the screens before Bluetooth or
 picture use. Answer with 04100 AGREE (04130 / 04131 for the SD-card variant)
 or 04102 back. The text comes in `fav_com_StsUpdAgrTop`, `AgrSde` and `AgrVup`.
+SOEKUL answers them automatically and never shows them: 04100 on the
+start-up caution (22), 04131 "do not show again" on the SD notice (26), 04102
+on 23–25. It waits 400 ms, retries every 1.5 s, and shows the page for a
+manual answer only if five tries fail. Mode 28 (progress) is still shown.
 The old UI showed its home screen instead. *In car* the first Bluetooth
 attempt's trail started at mode 26, which was this screen, unanswered.
 

@@ -152,17 +152,32 @@ T_add(200, function ()
 });
 
 // ---- caution screen ----------------------------------------------------------------
-T_add(200, function () { SN_go(26); });
-T_add(200, function ()
+T_add(200, function () { T_mark(); SN_go(26); });
+T_add(150, function ()
 {
-   T_ok(R.takeover == "AGREE" && !L_shell._visible, "SD caution screen shown full screen");
+   T_ok(R.takeover == "" && L_shell._visible, "SD caution screen never shown");
+   T_ok(!T_has("04131") && !T_has("04100") && !T_has("04102"), "no answer in the first moments of the mode");
+});
+T_add(600, function ()
+{
+   T_ok(T_has("04131") && S.mode == "17", "SD caution answered with do-not-show-again");
    T_mark();
+   SN.stuck = true;                       // a unit that ignores the answer
+   SN_go(22);
+});
+T_add(8500, function ()
+{
+   var n = 0;
+   var sent = T_sent();
+   for (var i = 0; i < sent.length; i++) if (sent[i] == "04100") n++;
+   T_ok(n == 5, "start-up caution: AGREE tried 5 times");
+   T_ok(R.takeover == "AGREE", "then shown so it can be answered by hand");
+   SN.stuck = false;
    L_take.c.ok.onPress();
 });
 T_add(300, function ()
 {
-   T_ok(T_has("04130"), "caution OK sends 04130 alone");
-   T_ok(R.takeover == "" && L_shell._visible, "back to the shell");
+   T_ok(S.mode == "17" && R.takeover == "" && L_shell._visible, "back to the shell");
 });
 
 // ---- Bluetooth menu walk -------------------------------------------------------------

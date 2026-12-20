@@ -19,6 +19,7 @@ setInterval(function ()
    U_flash_tick();
    Q_tick();
    W_tick();
+   AG_tick();
    var now = getTimer();
    if (now - T_lastSecond >= 1000)    // ages (data freshness, volume OSD) change with time
    {

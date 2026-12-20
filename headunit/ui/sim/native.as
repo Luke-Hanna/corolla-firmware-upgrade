@@ -119,7 +119,7 @@ function SN_bid(b, nargs)
    else if (n == 2118 && m == "102") { SN.call = 2; SN_screen_events(); }
    else if (n == 1910 || n == 1911) { SN.playing = n == 1910; SN_screen_events(); }
    else if ((n >= 4300 && n <= 4306) || (n >= 5300 && n <= 5302)) { SN.alt = 0; SN_com(); }
-   else if (n == 4130 || n == 4131 || n == 4100) SN_go(17);
+   else if ((n == 4130 || n == 4131 || n == 4100 || n == 4102) && !SN.stuck) SN_go(17);
    else if (n == 4200 && m == "27") SN_go(17);
 }
 _root.SIM_native = SN_bid;

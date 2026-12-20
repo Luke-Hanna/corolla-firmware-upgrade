@@ -52,7 +52,9 @@ interactive goes right of x = 360. Buttons act on `onPress` (proven in the
 car); the press flash is cosmetic.
 
 Layers (`_root` depths): shell 10, content 20, popups 30, takeovers 40, OSD 50.
-Takeovers (UPDATE, CAMERA, AGREE) hide the shell and content.
+Takeovers (UPDATE, CAMERA, AGREE) hide the shell and content. Caution
+screens are answered automatically (`AG_tick` in `20-shell.as`); AGREE only
+appears if that fails five times.
 
 ## Screens and native modes
 
