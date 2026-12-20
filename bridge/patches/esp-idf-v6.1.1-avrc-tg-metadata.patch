@@ -193,3 +193,42 @@ index 0f5e2298..9575e764 100644
      // todo: implement other event notifications
      default:
          BTC_TRACE_WARNING("%s : Unhandled event ID : 0x%x", __FUNCTION__, event_id);
+diff --git a/components/bt/host/bluedroid/stack/avrc/avrc_sdp.c b/components/bt/host/bluedroid/stack/avrc/avrc_sdp.c
+index 6f76323b..3db08b44 100644
+--- a/components/bt/host/bluedroid/stack/avrc/avrc_sdp.c
++++ b/components/bt/host/bluedroid/stack/avrc/avrc_sdp.c
+@@ -39,6 +39,11 @@
+ #define SDP_AVRCP_1_5      TRUE
+ #endif
+ 
++/* SOEKUL: the app may choose the AVRCP version its *target* record advertises
++ * (0x0103, 0x0104 ...; 0 = stock choice). A version below 1.4 also leaves out
++ * the browsing channel. Weak default keeps stock behaviour. */
++__attribute__((weak)) UINT16 esp_avrc_soekul_tg_version(void) { return 0; }
++
+ #ifndef SDP_AVCTP_1_4
+ #define SDP_AVCTP_1_4      TRUE
+ #endif
+@@ -276,6 +281,14 @@ UINT16 AVRC_AddRecord(UINT16 service_uuid, char *p_service_name, char *p_provide
+     result &= SDP_AddProtocolList(sdp_handle, AVRC_NUM_PROTO_ELEMS, (tSDP_PROTOCOL_ELEM *)avrc_proto_list);
+ 
+     /* add profile descriptor list   */
++    UINT16 soekul_ver = (service_uuid == UUID_SERVCLASS_AV_REM_CTRL_TARGET) ? esp_avrc_soekul_tg_version() : 0;
++    if (soekul_ver) {
++        if (soekul_ver >= AVRC_REV_1_4) {
++            /* browsing channel listed as stock does for a category 1 target */
++            result &= SDP_AddAdditionProtoLists(sdp_handle, 1, (tSDP_PROTO_LIST_ELEM *)avrc_add_proto_list);
++        }
++        result &= SDP_AddProfileDescriptorList(sdp_handle, UUID_SERVCLASS_AV_REMOTE_CONTROL, soekul_ver);
++    } else {
+ #if (SDP_AVRCP_1_5 == TRUE || SDP_AVRCP_1_6 == TRUE)
+     if (browsing_en) {
+         add_additional_protocol_list = TRUE;
+@@ -302,6 +315,7 @@ UINT16 AVRC_AddRecord(UINT16 service_uuid, char *p_service_name, char *p_provide
+     result &= SDP_AddProfileDescriptorList(sdp_handle, UUID_SERVCLASS_AV_REMOTE_CONTROL, AVRC_REV_1_0);
+ #endif
+ #endif
++    }
+ 
+     /* Check if browsing is supported */
+     if (service_uuid == UUID_SERVCLASS_AV_REM_CTRL_CONTROL && browsing_en) {

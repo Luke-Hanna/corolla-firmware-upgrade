@@ -54,6 +54,11 @@ All of these pass a desktop glance and fail in use:
 - Stock Bluedroid can't answer GetElementAttributes as an AVRCP target. The
   head unit asks, gets "not implemented", and shows nothing. A small
   Bluedroid patch with weak hooks fixed it without forking the stack.
+- What the target's SDP record claims decides whether a car asks for track
+  info at all. A 1.6 record with a browsing channel but only category 1
+  features got no metadata request from the head unit; offer 1.3 first.
+  Read the record from a PC (raw SDP over L2CAP PSM 1) to see what's really
+  advertised.
 - Register every notification the controller asks for and answer it with an
   INTERIM (VOLUME_CHANGED too). Strict controllers drop metadata support
   after one unanswered registration.

@@ -92,6 +92,7 @@ Lines starting with `~`:
 | `~phone play` / `pause` / `next` / `prev` | send a media key to the phone |
 | `~car` / `~car <MAC>` / `~car forget` | show / set / clear the pinned head unit |
 | `~pin <4 digits>`, `~name <text>` | pairing PIN and the bridge's Bluetooth name |
+| `~avrcp 1.3` / `1.4` / `1.5` / `1.6` | AVRCP version offered to the head unit (restarts; 1.6 = stock) |
 | `~avlog` / `~avlog clear` | the AVRCP flight recorder (this boot and the previous session with the car) |
 | `~test on` / `off` | fake song and moving position, for the bench |
 | `~connectable on` / `off` | let a PC connect to the car side (bench tests) |

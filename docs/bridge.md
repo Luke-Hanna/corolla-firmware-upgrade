@@ -67,7 +67,7 @@ unit never sees a stalled stream.
 
 ### Track info (AVRCP target)
 
-The head unit's Parrot module asks for GetElementAttributes and
+The head unit's Parrot module should ask for GetElementAttributes and
 GetPlayStatus. Stock Bluedroid rejects these as a target. The patch in
 `bridge/patches` routes them to three weak hooks the car side implements:
 
@@ -76,6 +76,13 @@ GetPlayStatus. Stock Bluedroid rejects these as a target. The patch in
 - `esp_avrc_tg_soekul_play_status`: playing or paused.
 - `esp_avrc_soekul_vendor_rx`: logs every vendor-dependent PDU for the flight
   recorder.
+- `esp_avrc_soekul_tg_version`: the AVRCP version the target SDP record
+  advertises. With cover art enabled, stock advertises 1.6 plus a browsing
+  channel while its features say "category 1 only". *In car* (20 Dec 2026),
+  with that record, the head unit (its controller is 1.4+ with browsing)
+  connected AVRCP, sent PLAY and never asked for metadata or capabilities.
+  The car side now offers 1.3 (no browsing) by default; `~avrcp 1.3|1.4|1.5|1.6`
+  switches it without reflashing (saved in NVS key `avrcp`).
 
 The car side also:
 

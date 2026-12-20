@@ -51,6 +51,12 @@ void config_set_car(const uint8_t addr[6]) { with_nvs(put_blob, "car", addr, 6);
 void config_forget_car(void) { with_nvs(erase, "car", NULL, 0); }
 void config_set_pin(const char *pin) { with_nvs(put_str, "pin", pin, 0); }
 void config_set_name(const char *name) { with_nvs(put_str, "name", name, 0); }
+uint16_t config_avrcp(void)
+{
+    uint16_t v;
+    return config_get_blob("avrcp", &v, sizeof v) ? v : DEFAULT_AVRCP;
+}
+void config_set_avrcp(uint16_t version) { with_nvs(put_blob, "avrcp", &version, sizeof version); }
 void config_set_blob(const char *key, const void *buf, size_t len) { with_nvs(put_blob, key, buf, len); }
 void config_erase(const char *key) { with_nvs(erase, key, NULL, 0); }
 

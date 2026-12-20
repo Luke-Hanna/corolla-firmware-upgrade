@@ -98,6 +98,9 @@ int esp_avrc_tg_soekul_play_status(void)
     return s_meta.playing ? ESP_AVRC_PLAYBACK_PLAYING : ESP_AVRC_PLAYBACK_PAUSED;
 }
 
+// Called by the patched stack while it builds the AVRCP target SDP record.
+uint16_t esp_avrc_soekul_tg_version(void) { return config_avrcp(); }
+
 void esp_avrc_soekul_vendor_rx(uint8_t ctype, uint32_t company, uint8_t pdu, uint8_t arg, uint32_t local_features)
 {
     (void)local_features;

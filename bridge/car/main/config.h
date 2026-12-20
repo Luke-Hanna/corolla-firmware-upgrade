@@ -20,6 +20,12 @@ void config_forget_car(void);
 void config_set_pin(const char *pin);
 void config_set_name(const char *name);
 
+// AVRCP version our target record advertises (0x0103 ...; 0 = the stack's own, 1.6).
+// 1.3 by default: the first car test with 1.6 got no metadata request at all.
+#define DEFAULT_AVRCP 0x0103
+uint16_t config_avrcp(void);
+void config_set_avrcp(uint16_t version);
+
 // small blobs for other modules (avlog)
 bool config_get_blob(const char *key, void *buf, size_t len);
 void config_set_blob(const char *key, const void *buf, size_t len);

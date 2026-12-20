@@ -30,6 +30,7 @@ static const char HELP[] =
     "~car forget             unpin: the next start searches and pairs (restarts)\n"
     "~pin 0000               legacy pairing PIN (restarts)\n"
     "~name SOEKUL BRIDGE     Bluetooth name (restarts)\n"
+    "~avrcp 1.3|1.4|1.6      AVRCP version offered to the head unit (restarts; 1.6 = stock stack)\n"
     "~avlog [clear]          what the head unit did over AVRCP (kept across power-off)\n"
     "~test on|off            fake track info + moving position every 2 s\n"
     "~connectable on|off     let a PC connect (bench tests)\n"
@@ -52,8 +53,9 @@ void console_report(void)
     printf("  car    %s%s%s  pinned %s\n", b.car ? "CONNECTED" : (b.searching ? "searching" : "not connected"),
            b.rc ? " +control" : "", b.streaming ? " +streaming" : "",
            b.pinned ? "yes" : "no");
-    printf("  avrcp  notify %s  queries %lu  registrations %lu  changes %lu  waiting %s  keys %lu  volume %u\n",
-           b.notify_ok ? "on" : "OFF", (unsigned long)b.queries, (unsigned long)b.registrations,
+    uint16_t av = config_avrcp();
+    printf("  avrcp  offered %s  notify %s  queries %lu  registrations %lu  changes %lu  waiting %s  keys %lu  volume %u\n",
+           av == 0x0103 ? "1.3" : av == 0x0104 ? "1.4" : av == 0x0105 ? "1.5" : "1.6", b.notify_ok ? "on" : "OFF", (unsigned long)b.queries, (unsigned long)b.registrations,
            (unsigned long)b.changes, b.track_waiting ? "yes" : "no", (unsigned long)b.keys, b.car_volume);
     printf("  phone  board %s %s  phone %s  %s  %lu Hz  \"%s\" - %s\n", ph.board ? "ok" : "SILENT", ph.fw,
            ph.phone ? "connected" : "none", ph.playing ? "playing" : "not playing", (unsigned long)ph.rate,
@@ -118,6 +120,12 @@ static void handle(char *line)
         if (!*arg || strlen(arg) > 32 || !strncmp(arg, "G:", 2)) { printf("#usage: ~name SOEKUL BRIDGE\n"); return; }
         config_set_name(arg);
         restart("name saved");
+    } else if (!strncmp(lower, "~avrcp ", 7)) {
+        uint16_t v = !strcmp(arg, "1.3") ? 0x0103 : !strcmp(arg, "1.4") ? 0x0104
+                   : !strcmp(arg, "1.5") ? 0x0105 : !strcmp(arg, "1.6") ? 0 : 0xffff;
+        if (v == 0xffff) { printf("#usage: ~avrcp 1.3|1.4|1.5|1.6\n"); return; }
+        config_set_avrcp(v);
+        restart("AVRCP version saved");
     } else if (!strcmp(lower, "~avlog")) avlog_print();
     else if (!strcmp(lower, "~avlog clear")) avlog_clear();
     else if (!strcmp(lower, "~test on") || !strcmp(lower, "~test off")) {
