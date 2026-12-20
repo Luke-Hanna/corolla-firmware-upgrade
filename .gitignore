@@ -1,2 +1,23 @@
-﻿@# No ignores - track everything
+# build output and machine-specific settings
+local.mk
+/build/
+__pycache__/
+*.pyc
 
+# ESP-IDF: generated per checkout (sdkconfig.defaults is the source)
+bridge/*/sdkconfig
+bridge/*/sdkconfig.old
+bridge/*/build/
+bridge/*/managed_components/
+bridge/*/dependencies.lock
+
+# third-party tools fetched by tools/get-ffdec.sh
+/tools/ffdec/
+/tools/cache/
+
+# Toyota firmware and card images never go in the repo
+*.DAT
+*.dat
+*.img
+*.bin
+Contents_10GAVN.swf
