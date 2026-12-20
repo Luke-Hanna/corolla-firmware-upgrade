@@ -88,13 +88,13 @@ Lines starting with `~`:
 | Command | Does |
 |---|---|
 | `~help` | list |
-| `~status` | Bluetooth, stream, audio buffer, GPS, phone link |
-| `~phone` | the phone side's last state and metadata |
+| `~status` | head unit link, AVRCP, phone side and phone, audio buffer, GPS |
+| `~phone play` / `pause` / `next` / `prev` | send a media key to the phone |
 | `~car` / `~car <MAC>` / `~car forget` | show / set / clear the pinned head unit |
 | `~pin <4 digits>`, `~name <text>` | pairing PIN and the bridge's Bluetooth name |
 | `~avlog` / `~avlog clear` | the AVRCP flight recorder (this boot and the previous session with the car) |
 | `~test on` / `off` | fake song and moving position, for the bench |
-| `~connectable` | allow a new head unit to connect |
+| `~connectable on` / `off` | let a PC connect to the car side (bench tests) |
 | `~flashpeer [baud]` | USB ↔ phone-side bootloader pass-through (used by `flash_phone.py`) |
 | `~resetpeer` | restart the phone side |
 
