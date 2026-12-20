@@ -141,6 +141,11 @@ The stock route is INFO 00416 → (50) → 02783 BLUETOOTH → (71) → one of:
 - 02785: connect phone (select view, phones);
 - 02786: connect portable player (select view, audio).
 
+INFO's buttons come with `fav_com_StsUpdInTop` (18 args; 7 = BLUETOOTH
+attribute, 17 = its label). Attribute 3 means greyed out: the stock button
+still sends 02783 and the unit ignores it (*in car* 20 Dec: three presses,
+no mode 71). SOEKUL reads it, presses once, then reports "greyed out".
+
 Each opens mode 100. *In car:* 02784 sent the instant mode 71 arrived did
 nothing. SOEKUL waits 700 ms after each mode, retries a door after 2.5 s,
 tries the next door, and gives up after 3.5 s without progress. It also

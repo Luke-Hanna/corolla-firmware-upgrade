@@ -39,6 +39,9 @@ S.callName = ""; S.callNum = ""; S.callTime = ""; S.callKind = ""; S.callTones =
 S.dialInput = ""; S.dialMode = 0; S.phoneName = "";
 // the entry a list row opened (mode 109, HfCnf): call / delete / add to speed dial
 S.cnf = {name: "", num: "", kind: "", title: "", del: "", spd: "", delOn: false, spdOn: false, callOn: false};
+// INFO › BLUETOOTH button as the unit draws it (InTop 7): 1 normal, 3 greyed out
+// (the unit then ignores 02783), -1 not seen yet
+S.inBt = -1;
 S.rows = [];            // current native list (history / contacts / inbox): {t, d}
 S.rowsKind = "";        // "HST", "PBL", "ODL", "RCV"
 S.histTab = "";         // "OUT" / "IN" from the HfHst tab buttons
@@ -315,6 +318,12 @@ function E_din(a)
    S.dialInput = U_trim(a[10]);
 }
 
+function E_intop(a)
+{
+   S.inBt = parseInt(a[7], 10);
+   if (isNaN(S.inBt)) S.inBt = -1;
+}
+
 function E_cnf(a)
 {
    S.cnf.name = U_trim(a[16]);
@@ -465,6 +474,7 @@ function E_start()
    E_listen("fav_com_StsUpdHfRcv", E_rcv);
    E_listen("fav_com_StsUpdHfMsg", E_hfmsg);
    E_listen("fav_com_StsUpdHfCnf", E_cnf);
+   E_listen("fav_com_StsUpdInTop", E_intop);
    E_listen("fav_com_StsUpdHfDmn", E_dmn);
    E_listen("fav_com_StsUpdHfCon", E_con);
    E_listen("fav_com_StsUpdInBlt", E_inblt);

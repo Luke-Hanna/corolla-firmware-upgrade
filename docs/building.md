@@ -41,7 +41,7 @@ The UI tests drive the real movie against `sim/native.as`. They cover:
    `make card STOCK=/path/sd-original.img`. This builds the UI, writes
    `build/card-<version>.img`, and runs `gavn verify`.
 4. Write the image to the card:
-   `sudo dd if=build/card-0829.img of=/dev/sdX bs=4M conv=fsync status=progress`.
+   `sudo dd if=build/card-0830.img of=/dev/sdX bs=4M conv=fsync status=progress`.
    **Check `/dev/sdX` with `lsblk` first**: the wrong device is destroyed.
 5. In the car: insert the card with the engine running. Accept the update,
    wait for the reboot, and remove the card when asked.

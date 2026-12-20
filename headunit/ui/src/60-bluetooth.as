@@ -20,6 +20,7 @@ function W_start(door, queue)
    WK.door = door;
    WK.queue = queue == undefined ? [] : queue;
    WK.trail = S.mode;
+   if (AG.mode != "") WK.trail = WK.trail + "(answered " + AG.tries + "x" + (AG.gaveUp ? ", gave up" : "") + ")";
    WK.result = "";
    WK.active = true;
    WK.mode = "";
@@ -88,13 +89,16 @@ function W_tick()
    {
       var doors = WK.mode == "50" ? ["02783", "02783", "02783"] : [WK.door, WK.door, "02784"];
       if (WK.sentAt == 0 && since >= 700) { W_send(doors[0]); return; }
-      if (WK.sentAt != 0 && since >= 2500 && WK.tries < doors.length) { W_send(doors[WK.tries]); return; }
+      // greyed out: one press to be sure, then stop (no point pressing again)
+      if (WK.mode == "50" && S.inBt == 3 && WK.sentAt != 0 && since >= 2500) since = 3500;
+      else if (WK.sentAt != 0 && since >= 2500 && WK.tries < doors.length) { W_send(doors[WK.tries]); return; }
       if (WK.sentAt != 0 && since < 2500) return;
    }
    if (since >= 3500)
    {
       WK.active = false;
-      WK.result = "failed";
+      WK.result = S.inBt == 3 ? "greyed" : "failed";
+      WK.trail = WK.trail + " bt" + S.inBt;
       S.dirty = true;
    }
 }
@@ -176,6 +180,8 @@ R_add("BTDEV", "MORE", function (c)
    }
    var note = "";
    if (WK.active) note = "Opening the Bluetooth menu\u2026";
+   else if (!here && WK.result == "greyed") note = "The head unit has greyed out its Bluetooth button, so it ignored it. "
+      + "Toyota locks Bluetooth setup while the car is moving: stop, then tap a tab to try again.\n\n" + WK.trail;
    else if (!here && WK.result == "failed") note = "The head unit did not open its Bluetooth menu.\n\n" + WK.trail + "\n\nTap a tab to try again.";
    else if (!here) note = "Tap a tab to open the head unit's Bluetooth menu.";
    else if (S.devices.length == 0) note = "No paired devices.\nTap PAIR, then pair from the phone.";

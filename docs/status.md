@@ -26,12 +26,17 @@ As of release 51.0829 (program 4.83), December 2026.
 1. **Start-up:** no caution screen; the shell appears directly (the caution
    is agreed to in the background within ~half a second).
 2. **Bluetooth menu:** MORE › BLUETOOTH reaches the device list (the
-   SYSTEM page shows the walk's trail if not).
+   SYSTEM page shows the walk's trail if not). Test 20 Dec: INFO opened but
+   BLUETOOTH (02783) was ignored three times. The unit greys that button
+   out (InTop 7 = 3), e.g. while moving; SOEKUL now reads it and says so,
+   and the trail ends with `bt<attr>`.
 3. **Pairing the new bridge firmware:** the pairing popup shows the
    name/PIN; the bridge pins the car.
 4. **Track info:** the MUSIC page shows the phone's song title and artist
    through the bridge. `~avlog` after the drive shows what the head unit
-   asked.
+   asked. Test 20 Dec (AVRCP 1.6 offered): it asked nothing at all. Now
+   offered 1.3; if still nothing, try `~avrcp 1.4`, and check whether the
+   stock unit shows titles with the phone paired directly.
 5. **Nav:** with the bridge's GPS (or the phone page), the NAV page shows
    position and heading; with a route on the phone page, the next turn
    stays on screen.

@@ -182,7 +182,15 @@ T_add(300, function ()
 });
 
 // ---- Bluetooth menu walk -------------------------------------------------------------
-T_add(100, function () { T_mark(); R_show("BTDEV"); B_open("02786"); });
+T_add(100, function () { SN.btLock = true; R_show("BTDEV"); B_open("02786"); });
+T_add(4600, function ()
+{
+   T_ok(WK.result == "greyed" && S.inBt == 3 && WK.trail.indexOf("bt3") > 0, "greyed-out BLUETOOTH reported, not retried forever");
+   T_ok(R.content.note.text.indexOf("greyed out") >= 0, "note says the button is greyed out");
+   SN.btLock = false;
+   SN_go(17);
+});
+T_add(300, function () { T_mark(); R_show("BTDEV"); B_open("02786"); });
 T_add(3500, function ()
 {
    T_ok(_root.boot == undefined && getTimer() > 3400, "start-up screen gone after 3.4 s");

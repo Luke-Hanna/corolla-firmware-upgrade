@@ -8,7 +8,7 @@
 // ============================================================================
 
 var SN = {mode: "17", alt: 0, msg: 0, stat: 0, statInf1: 0, statInf2: 0, view: 0, playing: true, fm: 2,
-   phone: true, dial: "", call: -1, callSecs: 0, hist: "IN", mute: false, devices: ["Pixel 8", "Work phone"], connected: 0};
+   phone: true, dial: "", call: -1, callSecs: 0, hist: "IN", mute: false, devices: ["Pixel 8", "Work phone"], connected: 0, btLock: false};
 
 function SN_com()
 {
@@ -68,6 +68,8 @@ function SN_screen_events()
       }
       SIM_fire("HfDmn", f, 59);
    }
+   else if (m == "50")
+      SIM_fire("InTop", [7, SN.btLock ? "3" : "1", 17, "Bluetooth"], 18);
    else if (m == "109")
       SIM_fire("HfCnf", [0, "1", 2, "1", 4, "1", 12, "Recent call", 13, "Mobile", 15, "0412 345 678", 16, "Mum", 17, "Delete", 19, "Add to speed dial", 20, "1"], 21);
    else if (m == "103")
@@ -91,7 +93,7 @@ function SN_bid(b, nargs)
    else if (n == 416) SN_go(50);
    else if (n == 100) SN_go(20);
    else if (n == 3500 && m == "20") SN_go(17);
-   else if (n == 2783 && m == "50") SN_go(71);
+   else if (n == 2783 && m == "50" && !SN.btLock) SN_go(71);
    else if (n >= 2784 && n <= 2786 && m == "71") { SN.view = n - 2784; SN_go(100); }
    else if (n == 2200 && m == "100") SN_go(71);
    else if (n >= 2216 && n <= 2220 && m == "100") { SN.sel = n - 2216; if (SN.view == 0) SN.view = 2; SN_screen_events(); }
@@ -137,6 +139,7 @@ SN_keys.onKeyDown = function ()
    else if (k == "t") { SN.alt = 63; SN_com(); SIM_fire("Alt", [3, "63", 9, "New text from Mum", 14, "READ", 17, "CALL", 20, "IGNORE"], 23); }
    else if (k == "b") SN_go(SN.mode == "27" ? 17 : 27);
    else if (k == "g") SN_go(26);
+   else if (k == "l") SN.btLock = !SN.btLock;          // INFO › BLUETOOTH greyed out (car moving)
    else if (k == "u") { SN.stat = SN.stat == 3 ? 0 : 3; SN.statInf1 = 4; SN.statInf2 = 42; SN_com(); }
    else if (k == "v") SIM_fire("VolCtl", [0, "18", 1, "45", 2, "40"], 3);
    else if (k == "n") SN_nav();
