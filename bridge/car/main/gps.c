@@ -19,6 +19,7 @@
 #define CFG_RATE_NAV                 0x30210002u   // U2
 #define CFG_MSGOUT_UBX_NAV_PVT_UART1 0x20910007u   // U1
 #define CFG_MSGOUT_UBX_NAV_SAT_UART1 0x20910016u   // U1, every N epochs
+#define CFG_MSGOUT_UBX_MON_RF_UART1  0x2091035au   // U1, every N epochs
 #define CFG_UART1OUTPROT_NMEA        0x10740002u   // L
 
 static SemaphoreHandle_t s_lock;
@@ -88,6 +89,7 @@ static void send_config(void)
     n += put_key(p + n, CFG_RATE_NAV, 1);
     n += put_key(p + n, CFG_MSGOUT_UBX_NAV_PVT_UART1, 1);
     n += put_key(p + n, CFG_MSGOUT_UBX_NAV_SAT_UART1, 1000 / RATE_MS);
+    n += put_key(p + n, CFG_MSGOUT_UBX_MON_RF_UART1, 1000 / RATE_MS);
     n += put_key(p + n, CFG_UART1OUTPROT_NMEA, 0);
     ubx_send(0x06, 0x8A, p, n);
 }
@@ -131,6 +133,18 @@ static uint32_t u4(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u
 static void on_message(const ubx_t *u)
 {
     const uint8_t *p = u->buf;
+    if (u->cls == 0x0A && u->id == 0x38 && u->len >= 4 + 24) {    // MON-RF, first RF block
+        const uint8_t *b = p + 4;
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_stats.rf = true;
+        s_stats.jam = b[1] & 3;
+        s_stats.ant = b[2];
+        s_stats.noise = b[12] | b[13] << 8;
+        s_stats.agc = b[14] | b[15] << 8;
+        s_stats.jam_ind = b[16];
+        xSemaphoreGive(s_lock);
+        return;
+    }
     if (u->cls != 0x01) return;
     if (u->id == 0x35 && u->len >= 8) {             // NAV-SAT
         gps_stats_t k = s_stats;

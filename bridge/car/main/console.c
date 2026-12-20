@@ -74,6 +74,12 @@ void console_report(void)
     if (have_fix && f.ok)
         printf("  %.6f %.6f  +-%.0f m  %.0f km/h", f.lat / 1e7, f.lon / 1e7, f.h_acc_mm / 1000.0, f.speed_mm_s * 0.0036);
     printf("\n");
+    if (g.rf) {
+        static const char *jam[] = {"?", "ok", "WARNING", "CRITICAL"};
+        static const char *ant[] = {"starting", "unknown", "ok", "SHORT", "OPEN"};
+        printf("  gps rf  jamming %s (%u)  noise %u  agc %u%%  antenna %s\n", jam[g.jam], g.jam_ind, g.noise,
+               g.agc * 100 / 8191, g.ant < 5 ? ant[g.ant] : "?");
+    }
     if (ph.album[0]) printf("  album  %s\n", ph.album);
 }
 

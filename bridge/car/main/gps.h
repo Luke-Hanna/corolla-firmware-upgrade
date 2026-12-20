@@ -22,6 +22,13 @@ typedef struct {
     uint32_t pvt_count;     // NAV-PVT messages decoded
     uint8_t tracked, used, strong, best_cno;  // from NAV-SAT, once a second
     uint32_t baud;
+    // from MON-RF, once a second: is it the sky or interference?
+    bool rf;                // a MON-RF has arrived
+    uint8_t jam;            // 0 unknown, 1 ok, 2 warning, 3 critical
+    uint8_t ant;            // 0 init, 1 don't know, 2 ok, 3 short, 4 open
+    uint8_t jam_ind;        // CW jamming 0..255
+    uint16_t noise;         // noise level per ms
+    uint16_t agc;           // AGC monitor, 0..8191
 } gps_stats_t;
 
 bool gps_start(void);       // starts the reader task; false if the module did not answer

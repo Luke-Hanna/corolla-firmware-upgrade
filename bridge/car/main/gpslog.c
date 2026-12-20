@@ -9,8 +9,8 @@
 #include "gps.h"
 
 #define SAMPLES      40          // a sample a minute: the last 40 minutes
-#define SAMPLE_MS    60000
-#define MAGIC        0x47504C31  // "GPL1"
+#define SAMPLE_MS    60000       // after the first two, at 15 and 30 s (short sessions)
+#define MAGIC        0x47504C32  // "GPL2"
 
 typedef struct {
     uint16_t t_s;               // seconds since power-on
@@ -18,6 +18,9 @@ typedef struct {
     uint8_t fix_type, sats, tracked;
     uint16_t hacc_dm;           // horizontal accuracy, 0.1 m (capped)
     int32_t lat, lon;           // 1e-7 degrees (0 without a fix)
+    uint8_t best_cno;           // strongest satellite, dBHz: 0 = no sky at all
+    uint8_t agc_pct, jam_ind;   // MON-RF: AGC %, CW jamming 0..255
+    uint8_t ant;                // MON-RF antenna status (0xFF: no MON-RF)
 } sample_t;
 
 typedef struct {
@@ -56,7 +59,8 @@ void gpslog_tick(void)
         s_log.first_fix_s = (uint16_t)(t / 1000);
         s_dirty = true;
     }
-    if (t - s_last_sample >= SAMPLE_MS) {
+    uint32_t every = s_log.n < 2 ? 15000 : SAMPLE_MS;
+    if (t - s_last_sample >= every) {
         gps_stats_t g;
         gps_stats(&g);
         uint32_t span = s_last_sample ? t - s_last_sample : t;
@@ -66,6 +70,10 @@ void gpslog_tick(void)
         uint32_t hz10 = span ? (g.pvt_count - s_pvt_then) * 10000u / span : 0;
         p->hz10 = hz10 > 255 ? 255 : (uint8_t)hz10;
         p->tracked = g.tracked;
+        p->best_cno = g.best_cno;
+        p->ant = g.rf ? g.ant : 0xFF;
+        p->agc_pct = g.rf ? (uint8_t)(g.agc * 100u / 8191u) : 0;
+        p->jam_ind = g.jam_ind;
         if (have) {
             p->fix_type = f.fix_type;
             p->sats = f.sats;
@@ -93,7 +101,9 @@ static void print_log(const char *title, const glog_t *l)
     unsigned start = l->n > SAMPLES ? l->n - SAMPLES : 0;
     for (unsigned i = start; i < l->n; i++) {
         const sample_t *p = &l->s[i % SAMPLES];
-        printf("  %5u s  %2u.%u Hz  tracked %2u", p->t_s, p->hz10 / 10, p->hz10 % 10, p->tracked);
+        static const char *ant[] = {"starting", "unknown", "ok", "SHORT", "OPEN"};
+        printf("  %5u s  %2u.%u Hz  tracked %2u  best %2u dBHz  agc %2u%%  jam %3u  ant %s", p->t_s, p->hz10 / 10,
+               p->hz10 % 10, p->tracked, p->best_cno, p->agc_pct, p->jam_ind, p->ant < 5 ? ant[p->ant] : "-");
         if (p->fix_type >= 2)
             printf("  %uD fix  %2u sats  +-%u.%u m  %.5f, %.5f\n", p->fix_type, p->sats, p->hacc_dm / 10,
                    p->hacc_dm % 10, p->lat / 1e7, p->lon / 1e7);

@@ -99,7 +99,7 @@ Lines starting with `~`:
 | `~pin <4 digits>`, `~name <text>` | pairing PIN and the bridge's Bluetooth name |
 | `~avrcp 1.3` / `1.4` / `1.5` / `1.6` | AVRCP version offered to the head unit (restarts; 1.6 = stock) |
 | `~rcwait <seconds>` | how long the head unit gets to open AVRCP before the bridge does (restarts; default 20) |
-| `~gpslog` | GPS: first fix, then a sample a minute (measured rate, satellites, accuracy, position), this and the last session |
+| `~gpslog` | GPS: first fix, then samples at 15 s, 30 s and every minute (measured rate, satellites tracked, strongest signal, MON-RF AGC / jamming / antenna, accuracy, position), this and the last session. "best 0 dBHz" with antenna ok = no view of the sky |
 | `~avlog` / `~avlog clear` | the AVRCP flight recorder (this boot and the previous session with the car) |
 | `~test on` / `off` | fake song and moving position, for the bench |
 | `~connectable on` / `off` | let a PC connect to the car side (bench tests) |
