@@ -1,0 +1,384 @@
+// ============================================================================
+//  UI tests: run in the desktop player against the native model in sim/.
+//  headunit/ui/tests/run.sh builds the test movie, runs it and reads the
+//  trace output: one "PASS"/"FAIL" line per check, then "TESTS DONE".
+// ============================================================================
+
+var T = {steps: [], at: 0, pass: 0, fail: 0, mark: 0};
+
+function T_ok(cond, what)
+{
+   if (cond) { T.pass++; trace("PASS " + what); }
+   else { T.fail++; trace("FAIL " + what); }
+}
+
+// commands sent since the last T_mark()
+function T_mark() { T.mark = _global.SIM_sent.length; }
+function T_sent() { return _global.SIM_sent.slice(T.mark); }
+function T_has(cmd)
+{
+   var s = T_sent();
+   for (var i = 0; i < s.length; i++) if (s[i] == cmd) return true;
+   return false;
+}
+
+function T_press(path)
+{
+   var b = eval(path);
+   if (b == undefined || b.onPress == undefined) { T_ok(false, "button exists: " + path); return; }
+   b.onPress();
+}
+
+// step: [wait ms before it, function]
+function T_add(wait, fn) { T.steps.push([wait, fn]); }
+
+// ---- pure functions ---------------------------------------------------------
+T_add(0, function ()
+{
+   T_ok(U_one_arg("00401") && U_one_arg("00500") && U_one_arg("01100"), "radio and CD BIDs go alone");
+   T_ok(U_one_arg("02783") && U_one_arg("04100") && U_one_arg("04200") && U_one_arg("04304"), "INFO, agree, camera, alert BIDs go alone");
+   T_ok(!U_one_arg("02213") && !U_one_arg("01910") && !U_one_arg("00412") && !U_one_arg("02900"), "Bluetooth, phone, picture BIDs go with 0");
+   T_ok(U_bid(2119 + 3) == "02122", "BIDs are 5-digit strings");
+   T_ok(U_trim("  98.1 ") == "98.1", "trim");
+   T_ok(N_dist_text(250) == "250 m" && N_dist_text(1234) == "1.2 km" && N_dist_text(42) == "40 m", "distance text");
+   T_ok(N_dist_text("1.2km") == "1.2 km" && N_dist_text("350m") == "350 m", "distance text, old units");
+   T_ok(N_take_data("G:-37.81000,144.96000,90|T:250,R,Main St, Carlton|M:1~Song~Artist"), "data string taken");
+   T_ok(Math.abs(N.lat + 37.81) < 1e-9 && Math.abs(N.lng - 144.96) < 1e-9 && N.heading == 90, "position parsed");
+   T_ok(N.turnDist == "250" && N.turnDir == "R" && N.turnStreet == "Main St, Carlton", "turn parsed, commas kept in street");
+   T_ok(N.mTitle == "Song" && N.mArtist == "Artist" && N.mPlaying, "song parsed");
+   N_take_data("G:-37.81100,144.96100");
+   T_ok(N.turnDist == "", "position without a turn ends guidance");
+   N_take_data("R:-37.8,144.9,-37.9,145.0,bad");
+   T_ok(N.route.length == 2, "route parsed, odd tail ignored");
+   T_ok(!N_take_data("Greatest Hits"), "ordinary album text is not data");
+   var f = N_find("BRUN");
+   T_ok(f.length > 0 && f[0][0] == "BRUNSWICK", "place search by prefix");
+   f = N_find("MELBOURNE");
+   var word = false;
+   for (var i = 0; i < f.length; i++) if (f[i][0] == "NORTH MELBOURNE") word = true;
+   T_ok(word, "place search by word");
+   var d = N_distance(-37.8136, 144.9631, -37.8243, 144.9656);
+   T_ok(d > 1100 && d < 1300, "distance Melbourne-Southbank about 1.2 km (" + Math.round(d) + ")");
+});
+
+// ---- start --------------------------------------------------------------------
+T_add(300, function ()
+{
+   var s = _global.SIM_sent;
+   T_ok(s[0] == "SWF Version Start" && s[2] == "SWF Version End", "version handshake first");
+   T_ok(R.screen == "MUSIC", "starts on MUSIC");
+   T_ok(R.content.title.text == "A song that has quite a long title", "song title shown");
+   T_ok(R.content.artist.text == "The artist", "artist shown");
+   var ack = false;
+   for (var i = 0; i < s.length; i++) if (s[i].substr(0, 3) == "100" && s[i].length > 8) ack = true;
+   T_ok(ack, "screen-drawn acknowledgement sent");
+   T_mark();
+   T_press("R.content.play");
+});
+T_add(200, function ()
+{
+   T_ok(T_has("01911,0"), "play/pause sends PAUSE while playing");
+   T_ok(S.btPlaying == false, "play state from the PLAY/PAUSE button attributes");
+});
+
+// ---- bridge song when the phone sends none --------------------------------------
+T_add(100, function ()
+{
+   SIM_fire("Bta", [2, "1", 23, "G:-37.8,144.9|M:1~Bridge song~Bridge artist", 24, "", 25, "", 68, "1"], 78);
+});
+T_add(200, function ()
+{
+   T_ok(R.content.title.text == "Bridge song", "bridge song used when the title is empty");
+   T_ok(R.content.album.text == "", "data string not shown as album");
+   SN_go(17);
+});
+
+// ---- radio ---------------------------------------------------------------------
+T_add(200, function () { T_mark(); R_rail_press("RADIO"); });
+T_add(300, function ()
+{
+   T_ok(T_has("00401"), "RADIO sends FM alone");
+   T_ok(R.screen == "RADIO", "radio screen");
+   T_ok(R.content.freq.text == "98.1", "frequency shown");
+   T_mark();
+   T_press("R.content.p1");
+   T_press("R.content.up");
+});
+T_add(200, function ()
+{
+   T_ok(T_has("00705") && T_has("00701"), "preset 2 and seek up");
+   T_mark();
+   T_press("R.content.am");
+});
+T_add(300, function ()
+{
+   T_ok(T_has("00400") && S.mode == "4" && R.content.freq.text == "774", "AM band");
+});
+
+// ---- alerts -----------------------------------------------------------------------
+T_add(100, function ()
+{
+   SN.alt = 63;
+   SN_com();
+   SIM_fire("Alt", [3, "63", 9, "New text from Mum", 14, "READ", 17, "CALL", 20, "IGNORE"], 23);
+});
+T_add(200, function ()
+{
+   var a = L_popup.alt;
+   T_ok(a != undefined && a.b0 != undefined && a.b1 != undefined && a.b2 != undefined, "text alert has 3 buttons");
+   T_ok(a.b0.t.text == "READ", "alert button text from the native side");
+   T_mark();
+   a.b0.onPress();
+});
+T_add(200, function ()
+{
+   T_ok(T_has("04304"), "READ answers with 04304 alone");
+   T_ok(L_popup.alt == undefined, "alert closes");
+   SN.alt = 21;
+   SN_com();
+   SIM_fire("Alt", [3, "21"], 23);
+});
+T_add(200, function ()
+{
+   T_ok(L_popup.alt.b0.bid == "05300" && L_popup.alt.b1.bid == "05301" && L_popup.alt.b2 == undefined, "alert 21 has the 2 NAV buttons");
+   SN.alt = 15;
+   SN_com();
+});
+T_add(200, function ()
+{
+   T_ok(L_popup.alt != undefined && L_popup.alt.b0 == undefined, "alert 15 (no buttons in the table) has none");
+   SN.alt = 0;
+   SN_com();
+});
+
+// ---- caution screen ----------------------------------------------------------------
+T_add(200, function () { SN_go(26); });
+T_add(200, function ()
+{
+   T_ok(R.takeover == "AGREE" && !L_shell._visible, "SD caution screen shown full screen");
+   T_mark();
+   L_take.c.ok.onPress();
+});
+T_add(300, function ()
+{
+   T_ok(T_has("04130"), "caution OK sends 04130 alone");
+   T_ok(R.takeover == "" && L_shell._visible, "back to the shell");
+});
+
+// ---- Bluetooth menu walk -------------------------------------------------------------
+T_add(100, function () { T_mark(); R_show("BTDEV"); B_open("02786"); });
+T_add(3500, function ()
+{
+   T_ok(T_has("00416,0") && T_has("02783") && T_has("02786"), "walk INFO > BLUETOOTH > CONNECT PLAYER");
+   T_ok(S.mode == "100" && S.dmnView == 2 && R.screen == "BTDEV", "device page in the player view");
+   T_ok(R.content.row0._visible && R.content.row0.t.text == "Pixel 8", "paired devices listed");
+   T_ok(R.content.con._visible, "CONNECT offered in the select view");
+   T_mark();
+   R.content.row1.onPress();
+});
+T_add(200, function ()
+{
+   T_ok(T_has("02217,0"), "row 2 selects device 2");
+   T_mark();
+   T_press("R.content.con");
+});
+T_add(200, function ()
+{
+   T_ok(T_has("02214,0"), "CONNECT");
+   T_mark();
+   T_press("R.content.add");
+});
+T_add(300, function ()
+{
+   T_ok(T_has("02213,0") && S.mode == "103" && L_popup.con != undefined, "PAIR opens the pairing popup");
+   T_ok(L_popup.con.pass.text == "0000", "passkey shown");
+   T_mark();
+   T_press("L_popup.con.cancel");
+});
+T_add(300, function () { T_ok(T_has("02145,0") && L_popup.con == undefined, "pairing cancel"); });
+
+// ---- phone -------------------------------------------------------------------------------
+T_add(100, function () { T_mark(); R_rail_press("PHONE"); });
+T_add(300, function ()
+{
+   T_ok(T_has("00411,0") && S.mode == "101" && R.screen == "PHONE", "PHONE opens the dial page");
+   T_mark();
+   T_press("R.content.key4");
+   T_press("R.content.key10");
+});
+T_add(200, function ()
+{
+   T_ok(T_has("02106,0") && T_has("02111,0"), "keypad 5 and 0");
+   T_ok(R.content.number.text == "50", "typed number shown");
+   T_mark();
+   T_press("R.content.call");
+});
+T_add(300, function ()
+{
+   T_ok(T_has("02100,0"), "CALL sends OFFHOOK (as the stock dial pad)");
+   T_ok(R.screen == "CALL", "call screen");
+   T_mark();
+   T_press("R.content.keys");
+});
+T_add(300, function ()
+{
+   T_ok(T_has("02136,0") && R.content.view == "TONES", "in-call keypad");
+   T_mark();
+   T_press("R.content.close");
+});
+T_add(300, function ()
+{
+   T_ok(T_has("02118,0") && !T_has("02101,0"), "closing the in-call keypad does not hang up");
+   T_mark();
+   T_press("R.content.end");
+});
+T_add(300, function () { T_ok(T_has("02101,0") && S.mode == "101", "END hangs up"); PH_go("RECENT"); });
+T_add(2200, function ()
+{
+   T_ok(S.mode == "121" && R.screen == "PHONE" && R.content.tab == "RECENT", "recent calls page");
+   T_ok(R.content.row0.t.text == "Mum", "call history rows");
+   T_mark();
+   R.content.row0.onPress();
+});
+T_add(400, function ()
+{
+   T_ok(T_has("02119,0") && S.mode == "109" && R.screen == "ENTRY", "a recent call opens its entry (mode 109)");
+   T_ok(R.content.name.text == "Mum" && R.content.num.text == "0412 345 678", "entry shows name and number");
+   T_ok(R.content.del.label == "DELETE" && R.content.spd.label == "SPEED DIAL", "entry labels fit their buttons");
+   T_mark();
+   T_press("R.content.back");
+});
+T_add(400, function ()
+{
+   T_ok(T_has("02118,0") && S.mode == "121" && R.screen == "PHONE", "BACK leaves the entry");
+   PH_go("TEXTS");
+});
+T_add(2200, function ()
+{
+   T_ok(S.mode == "123" && R.content.tab == "TEXTS", "texts page");
+   T_mark();
+   R.content.row0.onPress();
+});
+T_add(300, function ()
+{
+   T_ok(T_has("02301,0") && R.screen == "SMS", "open a text");
+   T_ok(R.content.body.text.indexOf("dinner") >= 0, "text body shown");
+   T_ok(R.content.from.text == "Mum", "sender shown");
+});
+
+// ---- incoming call over the camera -----------------------------------------------
+T_add(100, function () { SN_go(27); });
+T_add(200, function ()
+{
+   T_ok(R.takeover == "CAMERA", "reverse camera full screen");
+   SN.call = 0;
+   SIM_fire("HfTel", [10, "0", 12, "Mum"], 40);
+});
+T_add(200, function ()
+{
+   T_ok(R.takeover == "CAMERA", "a call event does not cover the camera");
+   T_mark();
+   L_take.c.exit.onPress();
+});
+T_add(300, function () { T_ok(T_has("04200") && R.takeover == "", "camera EXIT"); });
+
+// ---- software update ----------------------------------------------------------------
+T_add(100, function () { SN.stat = 3; SN.statInf1 = 4; SN.statInf2 = 42; SN_com(); });
+T_add(200, function ()
+{
+   T_ok(R.takeover == "UPDATE" && L_take.c.title.text.indexOf("42%") >= 0, "update progress shown");
+   SN.stat = 0;
+   SN_com();
+});
+
+// ---- navigation and map pages ----------------------------------------------------------
+T_add(200, function ()
+{
+   T_ok(R.takeover == "", "update screen closes");
+   SN_nav();
+   R_rail_press("NAV");
+});
+T_add(300, function ()
+{
+   T_ok(R.screen == "NAV" && R.content.dist.text == "370 m", "turn distance on NAV");
+   T_ok(R.content.street.text == "Flinders Street", "turn street on NAV");
+   T_ok(N.route.length == 3, "route received");
+   T_press("R.content.go");
+});
+T_add(200, function ()
+{
+   T_ok(R.screen == "PLACES", "destination page");
+   R.content.k0_1.onPress();       // B
+   R.content.k2_3.onPress();       // R
+   R.content.k3_0.onPress();       // V? no: row 3 is VWXYZ
+});
+T_add(200, function ()
+{
+   T_ok(N_typed == "BRV", "typing");
+   R.content.del.onPress();
+   R.content.k2_6.onPress();       // U
+});
+T_add(200, function ()
+{
+   T_ok(N_typed == "BRU" && R.content.h0._visible && R.content.h0.t.text == "BRUNSWICK", "match offered");
+   R.content.h0.onPress();
+});
+T_add(200, function ()
+{
+   T_ok(R.screen == "NAV" && N.dest.name == "BRUNSWICK", "GO by tapping a match");
+   T_ok(R.content.dest.text.indexOf("BRUNSWICK") == 0, "destination line shown");
+   T_mark();
+   SN_go(80);
+});
+T_add(300, function ()
+{
+   T_ok(R.screen == "MAP" && T_has("02900,0"), "picture viewer opens the map and drives the list");
+   S.pic.names = ["MAPS", "OTHER", "", "", "", ""];
+   T_mark();
+   M_picture_event();
+   S.pic.names = ["Z1", "Z13", "Z14", "", "", ""];
+   M_picture_event();
+});
+T_add(100, function ()
+{
+   T_ok(T_has("02917,0") && T_has("02918,0"), "map folder chosen by exact name (Z13, not Z1)");
+   S.pic.load1 = "2";
+   S.pic.serial1 = "7";
+   T_mark();
+   M_picture_event();
+});
+T_add(100, function () { T_ok(T_has("[FLX]-->pct:1)7"), "picture slot 1 acknowledged"); SN_go(17); });
+
+// ---- sound -----------------------------------------------------------------------------
+T_add(200, function () { R_show("MORE"); T_mark(); T_press("R.content.i1"); });
+T_add(1200, function ()
+{
+   T_ok(T_has("00100,0") && R.screen == "SOUND", "SOUND page");
+   T_ok(T_has("03501,0"), "tone page opened");
+   T_ok(R.content.v0.text == "+2", "bass level shown");
+});
+
+// ---- every command in the right form -----------------------------------------------------
+T_add(100, function ()
+{
+   var s = _global.SIM_sent;
+   var bad = [];
+   for (var i = 0; i < s.length; i++)
+   {
+      var p = s[i].split(",");
+      if (p[0].length != 5 || isNaN(Number(p[0]))) continue;
+      if ((p.length == 1) != U_one_arg(p[0])) bad.push(s[i]);
+   }
+   T_ok(bad.length == 0, "every BID sent in the stock form " + bad.join(" "));
+   trace("TESTS DONE pass=" + T.pass + " fail=" + T.fail);
+});
+
+var T_timer = setInterval(function ()
+{
+   if (T.steps.length == 0) { clearInterval(T_timer); return; }
+   if (getTimer() - T.at < T.steps[0][0]) return;
+   var s = T.steps.shift();
+   T.at = getTimer();
+   s[1]();
+}, 20);
+T.at = getTimer();
