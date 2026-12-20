@@ -89,33 +89,36 @@ uint32_t route_dist_m(int32_t lat1, int32_t lon1, int32_t lat2, int32_t lon2)
     return (uint32_t)sqrt(dx * dx + dy * dy);
 }
 
-static int bearing_deg(int32_t lat1, int32_t lon1, int32_t lat2, int32_t lon2)
-{
-    double k = cos(lat1 * 1e-5 * M_PI / 180);
-    double b = atan2((lon2 - lon1) * k, lat2 - lat1) * 180 / M_PI;
-    return ((int)lround(b) + 360) % 360;
-}
-
 uint32_t route_nearest(const route_map_t *m, int32_t lat, int32_t lon, int heading)
 {
     int cy = (int)((lat - m->lat0) / (int32_t)m->cell), cx = (int)((lon - m->lon0) / (int32_t)m->cell);
+    // metres per 1e-5 degree, squared terms in float (the ESP32 has no double hardware)
+    float ky = 1.1054f, kx = 1.1132f * cosf(lat * 1e-5f * 3.14159265f / 180);
+    float hx = 0, hy = 0;
+    if (heading >= 0) { hx = sinf(heading * 3.14159265f / 180); hy = cosf(heading * 3.14159265f / 180); }
     uint32_t best = UINT32_MAX;
-    double best_score = 1e18;
+    float best_score = 1e30f;
     for (int r = 1; r <= 4 && best == UINT32_MAX; r += 3) {       // 3x3 cells, then 9x9
         for (int y = cy - r; y <= cy + r; y++) {
             for (int x = cx - r; x <= cx + r; x++) {
                 if (y < 0 || x < 0 || y >= (int)m->gh || x >= (int)m->gw) continue;
                 uint32_t c = (uint32_t)y * m->gw + (uint32_t)x;
+                int32_t clat = m->lat0 + y * (int32_t)m->cell, clon = m->lon0 + x * (int32_t)m->cell;
                 for (uint32_t n = cell_first(m, c); n < cell_first(m, c + 1); n++) {
-                    int32_t la, lo;
-                    route_node_pos(m, n, &la, &lo);
-                    double s = route_dist_m(lat, lon, la, lo);
-                    if (heading >= 0 && s > 30) {                   // behind us: a detour back
-                        int d = abs(bearing_deg(lat, lon, la, lo) - heading) % 360;
-                        if (d > 180) d = 360 - d;
-                        if (d > 100) s += 500;
+                    const uint8_t *p = m->img + m->off[2] + 4 * n;     // the cell is known: no search
+                    float dy = (clat + rd16(p) - lat) * ky, dx = (clon + rd16(p + 2) - lon) * kx;
+                    float s = dx * dx + dy * dy;                       // metres squared
+                    if (s >= best_score) continue;
+                    if (heading >= 0 && s > 900) {                     // over 30 m and behind us: a detour back
+                        float d = sqrtf(s);
+                        if ((dx * hx + dy * hy) / d < -0.17f) {        // more than ~100 degrees off
+                            d += 500;
+                            s = d * d;
+                            if (s >= best_score) continue;
+                        }
                     }
-                    if (s < best_score) { best_score = s; best = n; }
+                    best_score = s;
+                    best = n;
                 }
             }
         }
