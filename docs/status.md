@@ -1,0 +1,57 @@
+# Status
+
+As of release 51.0829 (program 4.83), December 2026.
+
+## Verified in the car (earlier releases)
+
+- Card updates install and boot with a replaced movie; BCD versions; same-size DATs.
+- Touch on `onPress`; the dead right quarter of the panel.
+- Reverse camera chroma key and EXIT.
+- INFO › BLUETOOTH (02783) opens mode 71 when sent at the right time.
+- Music plays through the bridge.
+
+## Verified on the desk only (this rewrite)
+
+- `gavn`: 13 unit tests; a card built from the stock image passes `verify`
+  (all four DATs at 51.0829, checksums OK, only the allowed windows changed).
+- UI: 87 scripted checks against the native model, plus a visual review of
+  every screen.
+- Bridge: both firmwares build against the patched ESP-IDF; link protocol and
+  navdata host tests pass; the three AVRCP hooks resolve to the car side's code.
+- Phone page: script syntax checked; logic unchanged from the version used
+  in the car except the route/turn fixes.
+
+## To test in the car
+
+1. **Start-up:** the caution screen shows as SOEKUL's AGREE page, and
+   AGREE leaves it.
+2. **Bluetooth menu:** MORE › BLUETOOTH reaches the device list (the
+   SYSTEM page shows the walk's trail if not).
+3. **Pairing the new bridge firmware:** the pairing popup shows the
+   name/PIN; the bridge pins the car.
+4. **Track info:** the MUSIC page shows the phone's song title and artist
+   through the bridge. `~avlog` after the drive shows what the head unit
+   asked.
+5. **Nav:** with the bridge's GPS (or the phone page), the NAV page shows
+   position and heading; with a route on the phone page, the next turn
+   stays on screen.
+6. **Phone:** recents → tap a row → the ENTRY page → CALL.
+7. **SD update screen** on the next card.
+
+## Unknown
+
+- How to enter mode 80 (picture viewer) in this car. Until then the MAP page
+  only works if the unit is already in that mode.
+- Whether the draw acknowledgement and handshake were what made BIDs get
+  ignored after mode changes.
+- When the Parrot module asks for track info (its firmware isn't in the update).
+- `fav_com_CauCtl`'s arguments; HfTel mode 3; HfDmn row icon meaning.
+- Whether `SharedObject` works on the unit (recent destinations fall back to
+  memory only).
+- Back-door monitor mode 94.
+
+## Repository history
+
+The first three commits (before the rewrite) contain Toyota's stock DAT
+files and other binaries. They are left in history unchanged; the rewrite
+removes them from the tree and `.gitignore` keeps them out.

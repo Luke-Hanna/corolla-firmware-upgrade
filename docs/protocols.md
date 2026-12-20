@@ -1,0 +1,103 @@
+# Data formats between the pieces
+
+## The data string (album field → UI)
+
+The head unit only passes title, artist and album from Bluetooth to the movie
+(`fav_com_StsUpdBta` args 24, 25, 23). The album carries the data. Fields are
+separated by `|`; each starts with a two-character tag:
+
+| Tag | Format | Meaning |
+|---|---|---|
+| `G:` | `lat,lon[,heading]` | position, decimal degrees (5 places); heading in degrees from north, omitted when unknown (stationary) |
+| `T:` | `metres,dir,street` | next turn; dir is `L`, `R`, `SL`, `SR`, `UTR`, `STR`, `ARR`; the street may contain commas (it is everything after the second comma) |
+| `M:` | `playing~title~artist` | the phone's own state (`1` playing / `0` not); the car-side bridge adds this because the head unit's own title can lag |
+| `R:` | `lat,lon,lat,lon,…` | route ahead, up to ~9 points; sent instead of the usual message every few updates |
+
+A string is only taken as data if it starts with `G:` or `R:`, so an ordinary
+album name is never misread. A `G:` message without a `T:` clears the turn.
+
+Examples:
+
+```
+G:-37.81360,144.96310,92|T:250,L,Flinders St|M:1~Song title~Artist
+R:-37.81360,144.96310,-37.81402,144.96550,-37.81460,144.96880
+```
+
+Who builds it:
+
+- **Phone page** (`phone/soekul-nav.html`) sets it as the Media Session album
+  every 2 s while navigating. It sends `R:` every third update.
+- **Car-side bridge** (`bridge/car/main/navdata.c`) builds it 5× a second,
+  using its own GPS when it has a fix and the phone page's `G:` otherwise. It
+  keeps the phone page's `T:` while fresh (8 s), adds `M:`, and passes the
+  page's `R:` through every fifth message. The three AVRCP strings are capped
+  (title 120, artist 80, album 200 bytes) so a reply fits one AVRCP packet.
+
+The UI rejects `0,0` positions. A position is "fresh" for 10 s; after that the
+NAV screen says the position is old.
+
+## Board-to-board link (UART, 115200 8N1)
+
+Defined in `bridge/common/include/bridge/link.h`, tested by
+`bridge/common/test/test_link.c`.
+
+```
+@<payload>*<XX>\n          XX = hex XOR of the payload bytes
+```
+
+Anything else on the wire is a log line, not a message. That way the phone
+side keeps logging on the same UART, and the car side forwards those lines to
+its USB console.
+
+| Direction | Payload | When |
+|---|---|---|
+| phone → car | `HELLO <fw>` | boot |
+| phone → car | `STATE <phone 0/1> <stopped/playing/paused> <rate>` | change, and every 2 s |
+| phone → car | `TITLE <t>`, `ARTIST <t>`, `ALBUM <t>` | change, and every 10 s |
+| phone → car | `OK <cmd>`, `ERR <reason>` | replies |
+| car → phone | `KEY PLAY` / `PAUSE` / `NEXT` / `PREV` | steering keys from the head unit |
+| car → phone | `STATE?` | ask for everything now |
+
+Text: UTF-8, control characters replaced by spaces, cut at 240 bytes on a
+character boundary.
+
+## Audio (I2S, phone side master)
+
+16-bit stereo Philips I2S at 44.1 kHz:
+
+- BCK GPIO22, WS GPIO21, DATA GPIO23 on both boards.
+- The phone side resamples if the phone streams 48 kHz (or 32/16 kHz).
+- The phone side keeps clocking zeros when idle, so the car side stays in sync.
+- The car side buffers ~70 ms and absorbs clock drift against the head unit's
+  A2DP clock by dropping or repeating single frames.
+
+## Other wiring
+
+| Signal | Car side | Phone side |
+|---|---|---|
+| link TX → RX | GPIO18 → | RX0 (GPIO3) |
+| link RX ← TX | GPIO19 ← | TX0 (GPIO1) |
+| BOOT | GPIO4 → | GPIO0 |
+| EN | GPIO32 → (open drain, low = reset) | EN |
+| GPS | GPIO16 RX ← GPS TX, GPIO17 TX → GPS RX | |
+
+## Car-side console (USB, 115200)
+
+Lines starting with `~`:
+
+| Command | Does |
+|---|---|
+| `~help` | list |
+| `~status` | Bluetooth, stream, audio buffer, GPS, phone link |
+| `~phone` | the phone side's last state and metadata |
+| `~car` / `~car <MAC>` / `~car forget` | show / set / clear the pinned head unit |
+| `~pin <4 digits>`, `~name <text>` | pairing PIN and the bridge's Bluetooth name |
+| `~avlog` / `~avlog clear` | the AVRCP flight recorder (this boot and the previous session with the car) |
+| `~test on` / `off` | fake song and moving position, for the bench |
+| `~connectable` | allow a new head unit to connect |
+| `~flashpeer [baud]` | USB ↔ phone-side bootloader pass-through (used by `flash_phone.py`) |
+| `~resetpeer` | restart the phone side |
+
+The car side also prints a status line every 30 s. Settings live in NVS
+namespace `bridge`: `car`, `pin`, `name`, `avlog`, `avprev`. The phone side
+keeps `phone` there.
