@@ -36,14 +36,60 @@ index 90570411..0297d32f 100644
  #ifdef __cplusplus
  }
  #endif
+diff --git a/components/bt/host/bluedroid/bta/av/bta_av_aact.c b/components/bt/host/bluedroid/bta/av/bta_av_aact.c
+index 269f4c1e..1d0fc159 100644
+--- a/components/bt/host/bluedroid/bta/av/bta_av_aact.c
++++ b/components/bt/host/bluedroid/bta/av/bta_av_aact.c
+@@ -49,6 +49,11 @@
+ *****************************************************************************/
+ 
+ /* the delay time in milliseconds to start service discovery on AVRCP */
++/* SOEKUL: how long to leave the peer to open AVRCP before we open it ourselves
++ * (a car kit that opens it itself also reads our SDP record and asks for track
++ * info; when we open it, the head unit did not). Weak default = stock 3.5 s. */
++__attribute__((weak)) UINT32 esp_avrc_soekul_rc_wait_ms(void) { return 3500; }
++
+ #ifndef BTA_AV_RC_DISC_TIME_VAL
+ #define BTA_AV_RC_DISC_TIME_VAL     3500
+ #endif
+@@ -335,7 +340,7 @@ static void bta_av_st_rc_timer(tBTA_AV_SCB *p_scb, tBTA_AV_DATA *p_data)
+             /*(bta_av_cb.features & BTA_AV_FEAT_RCCT) &&*/
+             (p_scb->use_rc == TRUE || (p_scb->role & BTA_AV_ROLE_AD_ACP)) ) {
+         if ((p_scb->wait & BTA_AV_WAIT_ROLE_SW_BITS) == 0) {
+-            bta_sys_start_timer(&p_scb->timer, BTA_AV_AVRC_TIMER_EVT, BTA_AV_RC_DISC_TIME_VAL);
++            bta_sys_start_timer(&p_scb->timer, BTA_AV_AVRC_TIMER_EVT, esp_avrc_soekul_rc_wait_ms());
+         } else {
+             p_scb->wait |= BTA_AV_WAIT_CHECK_RC;
+         }
+@@ -965,7 +970,7 @@ void bta_av_do_disc_a2d (tBTA_AV_SCB *p_scb, tBTA_AV_DATA *p_data)
+ 
+     if (p_scb->wait & BTA_AV_WAIT_CHECK_RC) {
+         p_scb->wait &= ~BTA_AV_WAIT_CHECK_RC;
+-        bta_sys_start_timer(&p_scb->timer, BTA_AV_AVRC_TIMER_EVT, BTA_AV_RC_DISC_TIME_VAL);
++        bta_sys_start_timer(&p_scb->timer, BTA_AV_AVRC_TIMER_EVT, esp_avrc_soekul_rc_wait_ms());
+     }
+ 
+     if (bta_av_cb.features & BTA_AV_FEAT_MASTER) {
+@@ -3017,7 +3022,7 @@ void bta_av_open_rc (tBTA_AV_SCB *p_scb, tBTA_AV_DATA *p_data)
+             if (p_scb->rc_handle == BTA_AV_RC_HANDLE_NONE) {
+                 /* AVRC channel is not connected. delay a little bit */
+                 if ((p_scb->wait & BTA_AV_WAIT_ROLE_SW_BITS) == 0) {
+-                    bta_sys_start_timer(&p_scb->timer, BTA_AV_AVRC_TIMER_EVT, BTA_AV_RC_DISC_TIME_VAL);
++                    bta_sys_start_timer(&p_scb->timer, BTA_AV_AVRC_TIMER_EVT, esp_avrc_soekul_rc_wait_ms());
+                 } else {
+                     p_scb->wait |= BTA_AV_WAIT_CHECK_RC;
+                 }
 diff --git a/components/bt/host/bluedroid/bta/av/bta_av_act.c b/components/bt/host/bluedroid/bta/av/bta_av_act.c
-index 42185814..5f1f58d6 100644
+index 42185814..56779c9a 100644
 --- a/components/bt/host/bluedroid/bta/av/bta_av_act.c
 +++ b/components/bt/host/bluedroid/bta/av/bta_av_act.c
-@@ -47,6 +47,10 @@
+@@ -47,6 +47,13 @@
  // #include "osi/include/log.h"
  #include "common/bt_trace.h"
  
++/* SOEKUL: told when we open AVRCP ourselves (as initiator) */
++__attribute__((weak)) void esp_avrc_soekul_rc_initiated(void) {}
++
 +/* SOEKUL: logging hook, overridden by the app (weak default does nothing) */
 +__attribute__((weak)) void esp_avrc_soekul_vendor_rx(uint8_t ctype, uint32_t company_id, uint8_t pdu, uint8_t arg, uint32_t local_features)
 +{ (void)ctype; (void)company_id; (void)pdu; (void)arg; (void)local_features; }
@@ -51,7 +97,7 @@ index 42185814..5f1f58d6 100644
  /*****************************************************************************
  **  Constants
  *****************************************************************************/
-@@ -909,6 +913,11 @@ void bta_av_rc_msg(tBTA_AV_CB *p_cb, tBTA_AV_DATA *p_data)
+@@ -909,6 +916,11 @@ void bta_av_rc_msg(tBTA_AV_CB *p_cb, tBTA_AV_DATA *p_data)
      }
      /* else if this is a vendor specific command or response */
      else if (p_data->rc_msg.opcode == AVRC_OP_VENDOR) {
@@ -63,6 +109,14 @@ index 42185814..5f1f58d6 100644
          /* set up for callback */
          av.vendor_cmd.code = p_data->rc_msg.msg.hdr.ctype;
          av.vendor_cmd.company_id = p_vendor->company_id;
+@@ -1780,6 +1792,7 @@ void bta_av_rc_disc_done(tBTA_AV_DATA *p_data)
+                     ((p_cb->features & BTA_AV_FEAT_RCTG) && (peer_features & BTA_AV_FEAT_RCCT))) ) {
+                 p_lcb = bta_av_find_lcb(p_scb->peer_addr, BTA_AV_LCB_FIND);
+                 if (p_lcb) {
++                    esp_avrc_soekul_rc_initiated();
+                     rc_handle = bta_av_rc_create(p_cb, AVCT_INT, (UINT8)(p_scb->hdi + 1), p_lcb->lidx);
+                     if (rc_handle < BTA_AV_NUM_RCB) {
+                         p_cb->rcb[rc_handle].peer_features = peer_features;
 diff --git a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c b/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c
 index 0f5e2298..9575e764 100644
 --- a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c

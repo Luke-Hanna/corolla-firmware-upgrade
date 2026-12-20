@@ -129,6 +129,7 @@ static void print_one(const log_t *l, const char *title)
         case AV_CHANGED: printf("track-changed #%u sent\n", e->a); break;
         case AV_KEY: printf("button 0x%02x from the head unit\n", e->a); break;
         case AV_STREAM: printf("audio stream %s\n", e->a ? "started" : "suspended"); break;
+        case AV_RC_INIT: printf("bridge opened AVRCP itself (head unit had not, after %" PRIu32 " s)\n", e->d / 1000); break;
         default: printf("? kind %u\n", e->kind);
         }
     }

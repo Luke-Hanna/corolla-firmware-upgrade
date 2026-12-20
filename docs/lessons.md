@@ -54,6 +54,9 @@ All of these pass a desktop glance and fail in use:
 - Stock Bluedroid can't answer GetElementAttributes as an AVRCP target. The
   head unit asks, gets "not implemented", and shows nothing. A small
   Bluedroid patch with weak hooks fixed it without forking the stack.
+- Let the car open AVRCP. Bluedroid opens it itself 3.5 s after the audio
+  stream; the head unit then never read our record and used us as a plain
+  remote (PLAY only). Check `~avlog` for who opened it.
 - What the target's SDP record claims decides whether a car asks for track
   info at all. A 1.6 record with a browsing channel but only category 1
   features got no metadata request from the head unit; offer 1.3 first.

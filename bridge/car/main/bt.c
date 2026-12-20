@@ -101,6 +101,11 @@ int esp_avrc_tg_soekul_play_status(void)
 // Called by the patched stack while it builds the AVRCP target SDP record.
 uint16_t esp_avrc_soekul_tg_version(void) { return config_avrcp(); }
 
+// Called by the patched stack when the audio stream is up and AVRCP is not.
+static uint32_t s_rcwait_ms = DEFAULT_RCWAIT * 1000;
+uint32_t esp_avrc_soekul_rc_wait_ms(void) { return s_rcwait_ms; }
+void esp_avrc_soekul_rc_initiated(void) { avlog_add(AV_RC_INIT, 0, 0, 0, s_rcwait_ms); }
+
 void esp_avrc_soekul_vendor_rx(uint8_t ctype, uint32_t company, uint8_t pdu, uint8_t arg, uint32_t local_features)
 {
     (void)local_features;
@@ -319,6 +324,7 @@ static void ct_cb(esp_avrc_ct_cb_event_t ev, esp_avrc_ct_cb_param_t *p) { (void)
 void bt_start(const config_t *cfg, bt_key_fn on_key)
 {
     s.on_key = on_key;
+    s_rcwait_ms = config_rcwait() * 1000u;   // read before the stack can ask
     strcpy(s.pin, cfg->pin);
     s.have_car = cfg->have_car;
     memcpy(s.car, cfg->car, 6);

@@ -24,6 +24,13 @@ void config_set_name(const char *name);
 // 1.3 by default: the first car test with 1.6 got no metadata request at all.
 #define DEFAULT_AVRCP 0x0103
 uint16_t config_avrcp(void);
+
+// Seconds to leave the head unit to open AVRCP before we do (stock stack: 3.5).
+// A car kit that opens it itself reads our SDP record first; when we opened
+// it after 3.5 s the head unit never asked for track info.
+#define DEFAULT_RCWAIT 20
+uint8_t config_rcwait(void);
+void config_set_rcwait(uint8_t seconds);
 void config_set_avrcp(uint16_t version);
 
 // small blobs for other modules (avlog)

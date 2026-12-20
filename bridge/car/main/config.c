@@ -56,6 +56,12 @@ uint16_t config_avrcp(void)
     uint16_t v;
     return config_get_blob("avrcp", &v, sizeof v) ? v : DEFAULT_AVRCP;
 }
+uint8_t config_rcwait(void)
+{
+    uint8_t v;
+    return config_get_blob("rcwait", &v, sizeof v) ? v : DEFAULT_RCWAIT;
+}
+void config_set_rcwait(uint8_t seconds) { with_nvs(put_blob, "rcwait", &seconds, sizeof seconds); }
 void config_set_avrcp(uint16_t version) { with_nvs(put_blob, "avrcp", &version, sizeof version); }
 void config_set_blob(const char *key, const void *buf, size_t len) { with_nvs(put_blob, key, buf, len); }
 void config_erase(const char *key) { with_nvs(erase, key, NULL, 0); }

@@ -83,6 +83,13 @@ GetPlayStatus. Stock Bluedroid rejects these as a target. The patch in
   connected AVRCP, sent PLAY and never asked for metadata or capabilities.
   The car side now offers 1.3 (no browsing) by default; `~avrcp 1.3|1.4|1.5|1.6`
   switches it without reflashing (saved in NVS key `avrcp`).
+- `esp_avrc_soekul_rc_wait_ms` / `esp_avrc_soekul_rc_initiated`: how long the
+  head unit gets to open AVRCP itself after the audio stream opens (stock
+  3.5 s, now 20 s, `~rcwait`), and a log entry when the bridge opens it
+  instead. *In car* AVRCP came up 3.7 s after audio, which means the bridge
+  opened it. A car kit that opens AVRCP itself reads the peer's SDP record
+  first; with a phone (which the head unit connects to) it showed titles.
+  `~avlog` says "bridge opened AVRCP itself" if the head unit still doesn't.
 
 The car side also:
 

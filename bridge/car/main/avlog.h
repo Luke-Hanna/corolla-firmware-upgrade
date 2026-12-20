@@ -16,6 +16,7 @@ typedef enum {
     AV_CHANGED,     // a = n-th track-changed notification sent
     AV_KEY,         // a = AVRCP button code
     AV_STREAM,      // a = audio stream started (1) / suspended (0)
+    AV_RC_INIT,     // we opened AVRCP ourselves; d = ms we waited for the head unit to
 } av_kind_t;
 
 void avlog_boot(void);                                       // call once after NVS is up

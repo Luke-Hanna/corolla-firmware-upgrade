@@ -31,6 +31,7 @@ static const char HELP[] =
     "~pin 0000               legacy pairing PIN (restarts)\n"
     "~name SOEKUL BRIDGE     Bluetooth name (restarts)\n"
     "~avrcp 1.3|1.4|1.6      AVRCP version offered to the head unit (restarts; 1.6 = stock stack)\n"
+    "~rcwait 20              seconds the head unit gets to open AVRCP before we do (restarts)\n"
     "~avlog [clear]          what the head unit did over AVRCP (kept across power-off)\n"
     "~test on|off            fake track info + moving position every 2 s\n"
     "~connectable on|off     let a PC connect (bench tests)\n"
@@ -54,8 +55,8 @@ void console_report(void)
            b.rc ? " +control" : "", b.streaming ? " +streaming" : "",
            b.pinned ? "yes" : "no");
     uint16_t av = config_avrcp();
-    printf("  avrcp  offered %s  notify %s  queries %lu  registrations %lu  changes %lu  waiting %s  keys %lu  volume %u\n",
-           av == 0x0103 ? "1.3" : av == 0x0104 ? "1.4" : av == 0x0105 ? "1.5" : "1.6", b.notify_ok ? "on" : "OFF", (unsigned long)b.queries, (unsigned long)b.registrations,
+    printf("  avrcp  offered %s  wait %us  notify %s  queries %lu  registrations %lu  changes %lu  waiting %s  keys %lu  volume %u\n",
+           av == 0x0103 ? "1.3" : av == 0x0104 ? "1.4" : av == 0x0105 ? "1.5" : "1.6", config_rcwait(), b.notify_ok ? "on" : "OFF", (unsigned long)b.queries, (unsigned long)b.registrations,
            (unsigned long)b.changes, b.track_waiting ? "yes" : "no", (unsigned long)b.keys, b.car_volume);
     printf("  phone  board %s %s  phone %s  %s  %lu Hz  \"%s\" - %s\n", ph.board ? "ok" : "SILENT", ph.fw,
            ph.phone ? "connected" : "none", ph.playing ? "playing" : "not playing", (unsigned long)ph.rate,
@@ -126,6 +127,11 @@ static void handle(char *line)
         if (v == 0xffff) { printf("#usage: ~avrcp 1.3|1.4|1.5|1.6\n"); return; }
         config_set_avrcp(v);
         restart("AVRCP version saved");
+    } else if (!strncmp(lower, "~rcwait ", 8)) {
+        int v = atoi(arg);
+        if (v < 1 || v > 120) { printf("#usage: ~rcwait 1..120 (seconds)\n"); return; }
+        config_set_rcwait((uint8_t)v);
+        restart("AVRCP wait saved");
     } else if (!strcmp(lower, "~avlog")) avlog_print();
     else if (!strcmp(lower, "~avlog clear")) avlog_clear();
     else if (!strcmp(lower, "~test on") || !strcmp(lower, "~test off")) {
