@@ -22,6 +22,7 @@
 #include "esp_bt_main.h"
 #include "esp_gap_bt_api.h"
 #include "esp_log.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/ringbuf.h"
@@ -233,6 +234,11 @@ static void avrc_ct_cb(esp_avrc_ct_cb_event_t ev, esp_avrc_ct_cb_param_t *p)
     switch (ev) {
     case ESP_AVRC_CT_CONNECTION_STATE_EVT:
         if (p->conn_stat.connected) esp_avrc_ct_send_get_rn_capabilities_cmd(TL_CAPS);
+        break;
+    case ESP_AVRC_CT_PASSTHROUGH_RSP_EVT:
+        // the phone's answer to a key: 9 ACCEPTED, 8 NOT_IMPLEMENTED, 10 REJECTED
+        if (p->psth_rsp.key_state == ESP_AVRC_PT_CMD_STATE_PRESSED)
+            ESP_LOGW(TAG, "key 0x%02x answered %d", p->psth_rsp.key_code, p->psth_rsp.rsp_code);
         break;
     case ESP_AVRC_CT_GET_RN_CAPABILITIES_RSP_EVT:
         register_notifications(p->get_rn_caps_rsp.evt_set.bits);
@@ -451,7 +457,11 @@ void app_main(void)
     setvbuf(stdout, NULL, _IOLBF, 0);
     esp_log_level_set("*", ESP_LOG_WARN);
 
-    s_ring = xRingbufferCreate(16 * 1024, RINGBUF_TYPE_BYTEBUF);
+    // Bluetooth delivers audio in bursts (several packets at once after a radio
+    // hiccup); 16 KB (90 ms) overflowed several times a minute. 64 KB rides out
+    // ~370 ms bursts. The writer drains it continuously, so in steady play it
+    // sits near empty and adds no latency.
+    s_ring = xRingbufferCreate(64 * 1024, RINGBUF_TYPE_BYTEBUF);
     i2s_start();
     xTaskCreatePinnedToCore(i2s_writer, "i2s_out", 3072, NULL, 10, NULL, 1);
     bt_start();
@@ -476,8 +486,9 @@ void app_main(void)
         if (s_st.phone && t - last_ask >= (nav ? 1000u : 15000u)) { request_meta(); last_ask = t; }
         if (t - last_report >= 10000) {
             uint32_t f = s_frames;
-            printf("report: audio %" PRIu32 " frames/s, %" PRIu32 " dropped, ring %u bytes free\n",
-                   (f - frames_then) / 10, s_dropped, (unsigned)xRingbufferGetCurFreeSize(s_ring));
+            printf("report: audio %" PRIu32 " frames/s, %" PRIu32 " dropped, ring %u bytes free, heap %u\n",
+                   (f - frames_then) / 10, s_dropped, (unsigned)xRingbufferGetCurFreeSize(s_ring),
+                   (unsigned)esp_get_free_heap_size());
             frames_then = f;
             last_report = t;
         }

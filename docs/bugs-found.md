@@ -60,6 +60,9 @@ Found in the new code during the rewrite and fixed before commit:
   overtook it, and a stale walk swallowed later mode changes.
 - A fixed-depth map clip replaced the NAV text fields.
 - A global `W` (the walk) overwrote the layout width `W`.
+- The phone side's 16 KB audio buffer overflowed several times a minute
+  (Bluetooth delivers bursts of up to ~43 KB), which would be heard as small
+  skips. Found on the bench after flashing; now 64 KB, 0 drops.
 - With a phone streaming 48 kHz, the phone side re-clocked the I2S link while
   the car side encoded at 44.1 kHz: ~9% slow audio and a flooded buffer. Now
   resampled.

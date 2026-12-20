@@ -16,7 +16,8 @@ I2S carries the audio between them.
   (for absolute volume).
 - Pairs "just works" (no PIN, as the earlier firmware did). Remembers the
   last phone (NVS `phone`) and reconnects to it.
-- Decoded PCM goes to a ring buffer, and a writer task copies it to I2S.
+- Decoded PCM goes to a 64 KB ring buffer (Bluetooth delivers bursts of
+  up to ~43 KB), and a writer task copies it to I2S.
   The Bluetooth task never blocks. Other rates are resampled to 44.1 kHz
   (linear interpolation, 16.16 fixed point).
 - Track info: registers for TRACK_CHANGED and PLAY_STATUS_CHANGED, and asks
