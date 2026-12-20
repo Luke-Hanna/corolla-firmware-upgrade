@@ -11,7 +11,8 @@
 
 #define GPS_UART      UART_NUM_2
 #define FAST_BAUD     115200
-#define RATE_MS       100
+#define SEARCH_MS     1000        // 1 Hz until the first fix: more time per measurement for weak signals
+#define FIXED_MS      200         // then 5 Hz
 
 // UBX-CFG-VALSET keys (u-blox M10 interface description). Bits 28..30 give the size.
 #define CFG_UART1_BAUDRATE           0x40520001u   // U4
@@ -27,6 +28,7 @@ static gps_fix_t s_fix;
 static bool s_have;
 static uint32_t s_fix_at;
 static gps_stats_t s_stats;
+static volatile uint16_t s_rate_ms = SEARCH_MS;
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
@@ -85,11 +87,12 @@ static void send_config(void)
 {
     uint8_t p[64] = {0, 0x01 /* RAM layer */, 0, 0};
     size_t n = 4;
-    n += put_key(p + n, CFG_RATE_MEAS, RATE_MS);
+    uint16_t rate = s_rate_ms;
+    n += put_key(p + n, CFG_RATE_MEAS, rate);
     n += put_key(p + n, CFG_RATE_NAV, 1);
     n += put_key(p + n, CFG_MSGOUT_UBX_NAV_PVT_UART1, 1);
-    n += put_key(p + n, CFG_MSGOUT_UBX_NAV_SAT_UART1, 1000 / RATE_MS);
-    n += put_key(p + n, CFG_MSGOUT_UBX_MON_RF_UART1, 1000 / RATE_MS);
+    n += put_key(p + n, CFG_MSGOUT_UBX_NAV_SAT_UART1, 1000 / rate);    // once a second
+    n += put_key(p + n, CFG_MSGOUT_UBX_MON_RF_UART1, 1000 / rate);
     n += put_key(p + n, CFG_UART1OUTPROT_NMEA, 0);
     ubx_send(0x06, 0x8A, p, n);
 }
@@ -187,6 +190,11 @@ static void gps_task(void *arg)
         int n = uart_read_bytes(GPS_UART, buf, sizeof buf, pdMS_TO_TICKS(50));
         for (int i = 0; i < n; i++)
             if (ubx_feed(&u, buf[i])) on_message(&u);
+        if (s_rate_ms == SEARCH_MS && s_have && s_fix.ok) {    // first fix: speed up
+            s_rate_ms = FIXED_MS;
+            send_config();
+            printf("#GPS fix: now %d Hz\n", 1000 / FIXED_MS);
+        }
     }
 }
 

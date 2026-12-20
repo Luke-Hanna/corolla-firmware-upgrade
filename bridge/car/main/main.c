@@ -80,7 +80,7 @@ void app_main(void)
     avlog_boot();
     gpslog_boot();
     phone_start();
-    printf("#GPS %s\n", gps_start() ? "configured: 10 Hz" : "NOT ANSWERING");
+    printf("#GPS %s\n", gps_start() ? "configured: 1 Hz until a fix, then 5 Hz" : "NOT ANSWERING");
     nav_start();
     printf("#I2S input %s\n", audio_start() ? "running" : "FAILED");
     if (no_bt) {

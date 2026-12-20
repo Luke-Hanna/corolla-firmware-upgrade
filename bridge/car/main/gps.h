@@ -1,4 +1,4 @@
-// u-blox SAM-M10Q on UART2: UBX-NAV-PVT at 10 Hz, NMEA off.
+// u-blox SAM-M10Q on UART2: UBX-NAV-PVT at 1 Hz until the first fix, then 5 Hz; NMEA off.
 //
 // The module has no flash and no backup battery here, so every power-up is a cold
 // start at 9600 baud: gps_start() configures it each boot (RAM layer) and also copes

@@ -35,7 +35,7 @@ I2S carries the audio between them.
 | `bt.c` | A2DP source + AVRCP target towards the head unit |
 | `audio.c` | I2S slave in → ring → A2DP source data callback, drift control |
 | `navdata.c` | builds title / artist / album (host-tested in `test/`) |
-| `gps.c` | u-blox M10 over UART2: UBX-only, 10 Hz NAV-PVT, NAV-SAT once a second |
+| `gps.c` | u-blox M10 over UART2: UBX-only, NAV-PVT at 1 Hz until the first fix then 5 Hz, NAV-SAT once a second |
 | `phone.c` | the link to the phone side; reset/boot control; flashing pass-through |
 | `avlog.c` | flight recorder of what the head unit sent over AVRCP (NVS, survives power-off) |
 | `config.c` | NVS settings |
