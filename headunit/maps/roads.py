@@ -26,6 +26,7 @@ Map data (c) OpenStreetMap contributors, ODbL: the NAV page shows that line.
 import argparse
 import math
 import sys
+import zlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -269,6 +270,12 @@ def main():
     if cur:
         chunks.append(cur)
     lines.append("var R_PLACES = [%s];" % ", ".join(as_string(c) for c in chunks))
+    # the bridge's router reads the same list (bridge/route/ch.py): a place is sent to
+    # it as its index, so both must agree; R_PLACES_VER / the bridge's echo check it
+    tsv = "\n".join(entries) + "\n"
+    ver = zlib.crc32(tsv.encode()) & 0xFFFF
+    lines.append("var R_PLACES_VER = %d;" % ver)
+    Path(a.out).with_name("places.txt").write_text(tsv)
     print("%d places" % len(entries), file=sys.stderr)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text("\n".join(lines) + "\n")

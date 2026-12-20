@@ -21,6 +21,7 @@
 #include "freertos/task.h"
 #include "gps.h"
 #include "gpslog.h"
+#include "nav.h"
 #include "navdata.h"
 #include "nvs_flash.h"
 #include "phone.h"
@@ -34,7 +35,8 @@
 #define KEY_FORWARD  0x4B
 #define KEY_BACKWARD 0x4C
 
-static void on_car_key(uint8_t key)
+// a skip that is not part of a destination code (nav.c), or any other button
+static void key_to_phone(uint8_t key)
 {
     switch (key) {
     case KEY_PLAY: phone_key("PLAY"); bt_start_stream(); break;
@@ -44,6 +46,12 @@ static void on_car_key(uint8_t key)
     case KEY_BACKWARD: phone_key("PREV"); break;
     default: printf("#head unit button 0x%02x (not used)\n", key); return;
     }
+}
+
+static void on_car_key(uint8_t key)
+{
+    if (key == KEY_FORWARD || key == KEY_BACKWARD) nav_key(key);   // maybe a destination code
+    else key_to_phone(key);
 }
 
 void app_main(void)
@@ -65,6 +73,7 @@ void app_main(void)
     gpslog_boot();
     phone_start();
     printf("#GPS %s\n", gps_start() ? "configured: 10 Hz" : "NOT ANSWERING");
+    nav_start();
     printf("#I2S input %s\n", audio_start() ? "running" : "FAILED");
     bt_start(&cfg, on_car_key);
     console_start();
@@ -80,6 +89,7 @@ void app_main(void)
             last_meta = t;
         }
         bt_tick();
+        nav_tick(t, key_to_phone);
         if (t - last_audio >= 30000) {     // flight recorder: audio trouble while streaming
             audio_stats_t a1;
             bt_status_t b;

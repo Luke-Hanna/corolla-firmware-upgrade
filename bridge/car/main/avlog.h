@@ -21,6 +21,9 @@ typedef enum {
     AV_AUDIO,       // a 30 s window with audio trouble: a = underruns, b = overflows (capped
                     // at 255), c = bit 0 phone-side input missing, bits 1-7 jumps (cuts),
                     // d = encoder stalls > 60 ms << 16 | longest stall so far (ms)
+    AV_NAV,         // navigation: a = 1 route / 2 stop (code from the unit, d = place), 0xEE bad
+                    // check, 0xEF code cut short; 0x40 route made (b = ms capped, d = steps);
+                    // 0x80 | state (nav.h nav_state_t), d = place
 } av_kind_t;
 
 void avlog_boot(void);                                       // call once after NVS is up

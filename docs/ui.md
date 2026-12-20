@@ -104,8 +104,12 @@ Bluetooth album, wherever it comes from (bridge or phone page).
 - **PLACES:** an on-screen keyboard searching every Victorian city, town,
   suburb, village and locality (about 3000, `R_PLACES`, biggest first) plus
   recently used destinations (kept in a SharedObject when the unit allows).
-  Picking one sets the destination: the map then draws the straight line and
-  distance to it.
+  Picking one sets the destination and sends it to the bridge as a burst of
+  track skips ([protocols.md](protocols.md), destination code; Bluetooth audio
+  must be the source). The bridge routes and answers with `T:` (next turn),
+  `N:` (state, distance and time left) and `R:` (the road ahead, drawn on the
+  map). Until it answers, NAV says what is happening ("Sending destination",
+  "Waiting for GPS", "Head for the route"…). CLEAR with no text stops the route.
 - The offline atlas (`MAPS/` through the native picture viewer, mode 80) has no
   button any more: it needs the unit's picture button.
 

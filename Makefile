@@ -23,12 +23,12 @@ SD_BACKUP ?= build/sd-backup
 OSM_PY   ?= python3
 OSM_BBOX ?= -39.25,140.90,-33.95,150.05
 
-.PHONY: help roads ui sim ui-test atlas card verify sd test test-gavn test-bridge test-ui bridge bridge-car bridge-phone \
+.PHONY: help roads route flash-route ui sim ui-test atlas card verify sd test test-gavn test-bridge test-ui bridge bridge-car bridge-phone \
         flash-car flash-phone monitor clean
 
 help:
 	@echo "head unit:  roads  ui  sim  ui-test  card  verify  sd DEV=/dev/sdX"
-	@echo "bridge:     bridge  bridge-car  bridge-phone  flash-car  flash-phone  monitor"
+	@echo "bridge:     bridge  bridge-car  bridge-phone  flash-car  flash-phone  monitor  route  flash-route"
 	@echo "checks:     test (= test-gavn test-bridge test-ui)"
 	@echo "card image: $(CARD) from STOCK=$(STOCK)"
 
@@ -48,6 +48,14 @@ atlas:
 roads:
 	@test -n "$(OSM_PBF)" || { echo "set OSM_PBF (e.g. in local.mk) to a .osm.pbf extract"; exit 2; }
 	$(OSM_PY) -I headunit/maps/roads.py $(OSM_PBF) --bbox=$(OSM_BBOX) -o build/maps/roads.as
+
+# turn-by-turn graph for the bridge's "route" partition; places in the UI's order (make roads first)
+route:
+	@test -n "$(OSM_PBF)" || { echo "set OSM_PBF (e.g. in local.mk) to a .osm.pbf extract"; exit 2; }
+	@test -f build/maps/places.txt || { echo "run make roads first (the place list)"; exit 2; }
+	mkdir -p build/route
+	$(OSM_PY) -I bridge/route/ch.py $(OSM_PBF) --places build/maps/places.txt -o build/route/route.bin \
+	    --cases build/route/cases.txt
 
 # card image = stock card + new UI + release stamp + map atlas (if built)
 card: ui
@@ -83,6 +91,14 @@ test-bridge:
 	cc -Wall -Wextra -Werror -Ibridge/common/include -Ibridge/car/test/stub -Ibridge/car/main \
 	    bridge/car/main/navdata.c bridge/common/link.c bridge/car/test/test_navdata.c -o build/test_navdata
 	./build/test_navdata
+	cc -Wall -Wextra -Werror bridge/route/keycode.c bridge/route/test_keycode.c -o build/test_keycode
+	./build/test_keycode
+	@if [ -f build/route/route.bin ]; then \
+	    cc -O2 -Wall -Wextra -Werror bridge/route/route.c bridge/route/test_route.c -o build/test_route -lm && \
+	    ./build/test_route build/route/route.bin build/route/cases.txt && \
+	    cc -O2 -Wall -Wextra -Werror bridge/route/route.c bridge/route/guide.c bridge/route/test_guide.c -o build/test_guide -lm && \
+	    ./build/test_guide build/route/route.bin 1 >/dev/null && echo "guidance drive passed"; \
+	else echo "(no build/route/route.bin: router tests skipped; make route)"; fi
 
 test-ui:
 	headunit/ui/tests/run.sh
@@ -100,6 +116,11 @@ bridge-phone:
 # to the phone flash as well (bootloader + partition table + otadata).
 flash-car: bridge-car
 	$(IDF_ENV) cd bridge/car && idf.py -B $(abspath $(ESP_BUILD))/car -p $(PORT) flash
+
+# the road graph only (the app keeps running from its own partition)
+flash-route:
+	@test -f build/route/route.bin || { echo "make route first"; exit 2; }
+	$(IDF_ENV) esptool.py -p $(PORT) write_flash 0xD0000 build/route/route.bin
 
 flash-phone: bridge-phone
 	$(IDF_ENV) python3 bridge/tools/flash_phone.py $(ESP_BUILD)/phone --port $(PORT) $(if $(FULL),--full)

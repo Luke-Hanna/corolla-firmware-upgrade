@@ -16,7 +16,8 @@
 ```sh
 make test          # all of the below
 make test-gavn     # DAT / version / build checks on synthetic data (+ the stock card if GAVN_STOCK_CARD is set)
-make test-bridge   # link protocol and navdata, compiled for this machine
+make test-bridge   # link protocol, navdata, skip codes; with build/route/route.bin also the router
+                   # (300 trips against Dijkstra) and a simulated drive with guidance
 make test-ui       # builds the test movie, runs it in Ruffle, checks every PASS/FAIL line
 ```
 
@@ -66,6 +67,21 @@ python3 -m gavn extract MM.DAT out/           # every uncompressed file (the mov
 python3 -m gavn card-extract sd.img out/    # the four DATs from a card image
 python3 -m gavn verify card.img --stock sd-original.img [--ui soekul.swf]
 ```
+
+## Turn-by-turn (the bridge's route image)
+
+```sh
+make roads                      # the movie's map and build/maps/places.txt (the place order)
+make route                      # build/route/route.bin (~3.2 MB, a few minutes) + test trips
+make test-bridge                # router and guidance checks on that image
+make flash-car                  # app + the partition table with the "route" partition
+make flash-route                # the image alone, at 0xD0000
+```
+
+Rebuild the movie and the route image from the same `make roads`: the UI sends
+place indexes, and the bridge reports its list's version in `N:`; a mismatch shows
+on NAV. Partitions (`bridge/car/partitions.csv`): app 768 KB, route 3.2 MB; NVS
+stays at 0x9000, so the pinned car and the Bluetooth bonds survive.
 
 ## The map atlas
 

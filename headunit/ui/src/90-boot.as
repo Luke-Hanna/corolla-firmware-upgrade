@@ -45,6 +45,7 @@ setInterval(function ()
    AG_tick();
    BOOT_tick();
    RD_tick();
+   NS_tick();
    var now = getTimer();
    if (now - T_lastSecond >= 1000)    // ages (data freshness, volume OSD) change with time
    {

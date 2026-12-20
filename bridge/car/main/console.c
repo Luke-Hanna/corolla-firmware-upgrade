@@ -18,6 +18,7 @@
 #include "freertos/task.h"
 #include "gps.h"
 #include "gpslog.h"
+#include "nav.h"
 #include "phone.h"
 
 static volatile bool s_test;
@@ -35,6 +36,7 @@ static const char HELP[] =
     "~rcwait 20              seconds the head unit gets to open AVRCP before we do (restarts)\n"
     "~avlog [clear]          what the head unit did over AVRCP (kept across power-off)\n"
     "~gpslog                 GPS fixes, rate and positions (this and the last session)\n"
+    "~nav                    turn-by-turn state; ~nav go <place>, ~nav stop, ~nav try <place>\n"
     "~test on|off            fake track info + moving position every 2 s\n"
     "~connectable on|off     let a PC connect (bench tests)\n"
     "~flashpeer [baud]       pass-through to the phone side's bootloader (tools/flash_phone.py)\n"
@@ -81,6 +83,7 @@ void console_report(void)
                g.agc * 100 / 8191, g.ant < 5 ? ant[g.ant] : "?");
     }
     if (ph.album[0]) printf("  album  %s\n", ph.album);
+    nav_print();
 }
 
 static bool parse_mac(const char *s, uint8_t out[6])
@@ -146,6 +149,10 @@ static void handle(char *line)
     } else if (!strcmp(lower, "~avlog")) avlog_print();
     else if (!strcmp(lower, "~avlog clear")) avlog_clear();
     else if (!strcmp(lower, "~gpslog")) gpslog_print();
+    else if (!strcmp(lower, "~nav")) nav_print();
+    else if (!strcmp(lower, "~nav stop")) nav_request(2, 0);
+    else if (!strncmp(lower, "~nav go ", 8)) nav_request(1, atoi(lower + 8));
+    else if (!strncmp(lower, "~nav try ", 9)) nav_try(atoi(lower + 9));
     else if (!strcmp(lower, "~test on") || !strcmp(lower, "~test off")) {
         s_test = !strcmp(lower, "~test on");
         printf("#test mode %s\n", s_test ? "on: track info changes every 2 s" : "off");

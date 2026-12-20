@@ -22,6 +22,14 @@ void phone_get(phone_t *out)
     out->album_changed_ms = s_album_at ? t - s_album_at : UINT32_MAX;
 }
 bool gps_get(gps_fix_t *out) { *out = s_fix; return s_have_fix; }
+// nav.c stand-in: what the route would add
+static char s_nturn[96], s_nstat[48], s_nahead[128];
+void nav_fields(char *turn, size_t tc, char *st, size_t sc, char *ah, size_t ac)
+{
+    snprintf(turn, tc, "%s", s_nturn);
+    snprintf(st, sc, "%s", s_nstat);
+    snprintf(ah, ac, "%s", s_nahead);
+}
 
 static void at_ms(uint32_t ms) { s_now_us = (int64_t)ms * 1000; }
 static void album(const char *a) { strcpy(s_phone.album, a); s_album_at = (uint32_t)(s_now_us / 1000); }
@@ -105,6 +113,22 @@ int main(void)
     d = build();
     CHECK(strstr(d.album, "|M:1~A B C~D E") != NULL, "| and ~ stripped from the music field");
     CHECK(strlen(d.album) <= META_ALBUM_MAX, "album within its cap");
+
+    // the bridge's route: its turn wins, then N: and R: while they fit, the song last
+    strcpy(s_phone.title, "Song");
+    strcpy(s_phone.artist, "Band");
+    strcpy(s_nturn, "4333,SL,ramp to Western Ring Road");
+    strcpy(s_nstat, "6,1234,52889,113000,4680");
+    strcpy(s_nahead, "-37.8163,144.9640,-37.8169,144.9617,-37.8174,144.9619,-37.8186,144.9625,-37.8189,144.9626");
+    d = build();
+    CHECK(strstr(d.album, "|T:4333,SL,ramp to Western Ring Road|N:6,1234,52889,113000,4680|R:-37.8163") != NULL,
+          "route turn, status and road ahead in the data string");
+    CHECK(strlen(d.album) <= META_ALBUM_MAX, "still within the album cap");
+    CHECK(!strstr(d.album, "|T:100,R,Other St"), "the phone page's turn gives way to the route");
+    strcpy(s_nahead, "");
+    d = build();
+    CHECK(strstr(d.album, "|M:") != NULL, "the song back when there is room");
+    s_nturn[0] = s_nstat[0] = 0;
 
     printf(fails ? "%d FAILED\n" : "all navdata checks passed\n", fails);
     return fails != 0;

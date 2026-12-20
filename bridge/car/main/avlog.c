@@ -165,6 +165,17 @@ static void print_one(const log_t *l, const char *title)
         case AV_AUDIO: printf("audio trouble in the last 30 s: %u cuts, %u underruns, %u overflows, %" PRIu32 " stalls (longest so far %" PRIu32 " ms)%s\n",
                               e->c >> 1, e->a, e->b, e->d >> 16, e->d & 0xFFFF, (e->c & 1) ? ", NO input from the phone side" : ""); break;
         case AV_RC_INIT: printf("bridge opened AVRCP itself (head unit had not, after %" PRIu32 " s)\n", e->d / 1000); break;
+        case AV_NAV: {
+            static const char *st[] = {"idle", "no route map", "waiting for GPS", "routing", "no route", "heading for the route",
+                                       "guiding", "routing again", "arrived", "unknown place"};
+            if (e->a == 1) printf("nav: destination code, place %" PRIu32 "\n", e->d);
+            else if (e->a == 2) printf("nav: stop code\n");
+            else if (e->a == 0xEE) printf("nav: destination code with a bad check (0x%04" PRIx32 ")\n", e->d);
+            else if (e->a == 0xEF) printf("nav: destination code cut short after %u presses\n", e->b);
+            else if (e->a == 0x40) printf("nav: route made, %" PRIu32 " steps, %u ms\n", e->d, e->b);
+            else if (e->a & 0x80) printf("nav: %s\n", (e->a & 0x7F) < 10 ? st[e->a & 0x7F] : "?");
+            break;
+        }
         default: printf("? kind %u\n", e->kind);
         }
     }

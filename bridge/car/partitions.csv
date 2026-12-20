@@ -1,7 +1,8 @@
-# Same layout as every earlier build, so NVS (the pinned car and Bluetooth bonds) survives reflashing.
+# NVS stays at 0x9000 (the pinned car and the Bluetooth bonds survive reflashing).
+# "route": the turn-by-turn road graph (make route; make flash-route), read in place.
 # Name,   Type, SubType, Offset,  Size, Flags
 nvs,      data, nvs,     0x9000,  0x5000,
 otadata,  data, ota,     0xe000,  0x2000,
-app0,     app,  ota_0,   0x10000, 0x300000,
-spiffs,   data, spiffs,  0x310000,0xE0000,
+app0,     app,  ota_0,   0x10000, 0xC0000,
+route,    data, 0x40,    0xD0000, 0x320000,
 coredump, data, coredump,0x3F0000,0x10000,

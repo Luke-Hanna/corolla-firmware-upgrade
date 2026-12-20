@@ -7,6 +7,7 @@
 #include "bridge/link.h"
 #include "esp_timer.h"
 #include "gps.h"
+#include "nav.h"
 #include "phone.h"
 
 #define MIN_HEADING_SPEED 1500     // mm/s: below ~5 km/h the heading of motion is noise
@@ -123,11 +124,18 @@ void navdata_build(navdata_t *o, bool test_mode)
         strcpy(o->source, "-");
     }
 
-    char turn[72] = "";
+    char turn[100] = "";
     if (page_age < PHONE_TURN_MAX_AGE) strcpy(turn, s_page.turn);
+    // the bridge's own route (nav.c) wins over the phone page's
+    char nturn[96], nstat[48], nahead[128];
+    nav_fields(nturn, sizeof nturn, nstat, sizeof nstat, nahead, sizeof nahead);
+    if (nstat[0]) {
+        if (nturn[0]) snprintf(turn, sizeof turn, "T:%s", nturn);
+        else turn[0] = 0;
+    }
 
     bool music = ph.phone && (ph.title[0] || ph.playing);
-    if (!pos[0] && !turn[0] && !music) return;   // nothing to say: album stays empty
+    if (!pos[0] && !turn[0] && !music && !nstat[0]) return;   // nothing to say: album stays empty
 
     char mt[44], ma[28];
     copy_cut(mt, o->title, sizeof mt);
@@ -137,6 +145,17 @@ void navdata_build(navdata_t *o, bool test_mode)
     int n = snprintf(o->album, sizeof o->album, "G:%s", pos);
     if (kmh >= 0 && n < (int)sizeof o->album) n += snprintf(o->album + n, sizeof o->album - n, "|S:%ld", kmh);
     if (turn[0] && n < (int)sizeof o->album) n += snprintf(o->album + n, sizeof o->album - n, "|%s", turn);
-    if (music && n < (int)sizeof o->album)
-        snprintf(o->album + n, sizeof o->album - n, "|M:%d~%s~%s", o->playing, mt, ma);
+    // then whole fields only, while they fit: route status, the road ahead, the song
+    char part[160];
+    int k;
+    if (nstat[0] && (k = snprintf(part, sizeof part, "|N:%s", nstat)) < (int)sizeof o->album - n) {
+        strcpy(o->album + n, part);
+        n += k;
+    }
+    if (nahead[0] && (k = snprintf(part, sizeof part, "|R:%s", nahead)) < (int)sizeof o->album - n) {
+        strcpy(o->album + n, part);
+        n += k;
+    }
+    if (music && (k = snprintf(part, sizeof part, "|M:%d~%s~%s", o->playing, mt, ma)) < (int)sizeof o->album - n)
+        strcpy(o->album + n, part);
 }

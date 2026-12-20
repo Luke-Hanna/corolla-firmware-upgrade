@@ -524,6 +524,88 @@ T_add(1200, function ()
    T_ok(R.content.v0.text == "+2", "bass level shown");
 });
 
+// ---- turn by turn: the destination goes to the bridge as track skips ----------------------
+function T_skips()
+{
+   var out = "";
+   var s = T_sent();
+   for (var i = 0; i < s.length; i++)
+   {
+      if (s[i].indexOf("01900") == 0) out += "1";
+      else if (s[i].indexOf("01901") == 0) out += "0";
+   }
+   return out;
+}
+T_add(100, function ()
+{
+   T.lorne = N_place_index("LORNE");
+   T_ok(T.lorne > 0 && N_places()[T.lorne][0] == "LORNE", "place index for the bridge (" + T.lorne + ")");
+   var k = NS_code(1, 5);
+   T_ok(k.length == 20 && k.slice(0, 4).join() == "01901,01900,01901,01900", "code: start pattern, then 16 presses");
+   // 1, 5 -> 01 000000000101, two 1s besides the command's -> three 1s -> check 11
+   var bits = "";
+   for (var i = 4; i < 20; i++) bits += k[i] == "01900" ? "1" : "0";
+   T_ok(bits == "0100000000010111", "code bits " + bits);
+   N_take_data("G:-37.81000,144.96000,90|S:40");
+   NS_GAP = 0;                     // one press per timer tick: Ruffle's timer runs slow
+   T_mark();
+   N_set_dest(N_places()[T.lorne]);
+   T_ok(R.screen == "NAV" && R.content.dist.text == "Sending destination", "NAV says it is sending");
+});
+T_add(7000, function ()
+{
+   var want = "0101";
+   var v = (1 << 12) | T.lorne;
+   var ones = 0;
+   for (var b = 0; b < 14; b++) if ((v >> b) & 1) ones++;
+   v = (v << 2) | (ones & 3);
+   for (var k = 15; k >= 0; k--) want += ((v >> k) & 1) ? "1" : "0";
+   T_ok(T_skips() == want, "20 skips carry the place (" + T_skips() + ")");
+   // the bridge echoes it, routes, guides
+   N_take_data("G:-37.81000,144.96000,90|S:40|T:350,L,Flinders Street|N:6," + T.lorne + "," + R_PLACES_VER + ",142000,6300");
+   T_ok(NS.heard, "echo heard");
+   T_ok(N.navState == 6 && N.navLeft == 142000, "route status parsed");
+});
+T_add(300, function ()
+{
+   T_ok(R.content.dist.text == "350 m" && R.content.street.text == "Flinders Street", "turn shown");
+   T_ok(R.content.dest.text.indexOf("LORNE") == 0 && R.content.dest.text.indexOf("142 km") > 0 && R.content.dest.text.indexOf("1 h 45 min") > 0,
+        "distance and time left: " + R.content.dest.text);
+   N_take_data("G:-37.81000,144.96000,90|S:40|N:5," + T.lorne + "," + R_PLACES_VER + ",142300,6310");
+});
+T_add(300, function ()
+{
+   T_ok(R.content.dist.text == "Head for the route", "approach state shown: " + R.content.dist.text);
+   N_take_data("G:-37.81000,144.96000,90|S:40|T:0,ARR,|N:8," + T.lorne + "," + R_PLACES_VER + ",0,0");
+});
+T_add(300, function ()
+{
+   T_ok(N.turnDir == "ARR" && R.content.dist.text == "0 m", "arrival shown");
+   // no echo at all: three tries, then a message
+   T_mark();
+   NS_send(1, 7);
+   NS_TRIES_SAVED = NS_WAIT;
+   NS_WAIT = 300;
+});
+T_add(21000, function ()
+{
+   T_ok(T_skips().length == 60, "no echo: sent three times (" + T_skips().length + " skips)");
+   T_ok(NS.failed && NS_text() == "Bridge did not answer", "then says the bridge did not answer");
+   NS_WAIT = NS_TRIES_SAVED;
+   T_mark();
+   R_show("PLACES");
+});
+T_add(300, function ()
+{
+   N_typed = "";
+   T_press("R.content.clear");     // no text: forgets the destination and stops the route
+});
+T_add(7000, function ()
+{
+   NS_GAP = 320;
+   T_ok(N.dest == null && T_skips() == "01010010000000000000".substr(0, 4) + "1000000000000001", "CLEAR sends stop (" + T_skips() + ")");
+});
+
 // ---- every command in the right form -----------------------------------------------------
 T_add(100, function ()
 {

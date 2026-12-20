@@ -17,7 +17,8 @@ separated by `|`; each starts with a two-character tag:
 | `S:` | `km/h` | speed from the bridge GPS (whole km/h), right after `G:`; drives the NAV page's auto zoom |
 | `T:` | `metres,dir,street` | next turn; dir is `L`, `R`, `SL`, `SR`, `UTR`, `STR`, `ARR`; the street may contain commas (it is everything after the second comma) |
 | `M:` | `playing~title~artist` | the phone's own state (`1` playing / `0` not); the car-side bridge adds this because the head unit's own title can lag |
-| `R:` | `lat,lon,lat,lon,…` | route ahead, up to ~9 points; sent instead of the usual message every few updates |
+| `R:` | `lat,lon,lat,lon,…` | route ahead, up to ~9 points; sent instead of the usual message every few updates (the phone page), or after `N:` (the bridge's own route, 4 decimals, the junctions ahead) |
+| `N:` | `state,place,version,metres,seconds` | the bridge's own route (below): state 1 no road map, 2 waiting for GPS, 3 routing, 4 no route, 5 heading for the route, 6 guiding, 7 routing again, 8 arrived, 9 unknown place; place = the index it was given; version = its place list's `R_PLACES_VER`; distance and time left. No `N:` in a `G:` message: no route |
 
 A string is only taken as data if it starts with `G:` or `R:`, so an ordinary
 album name is never misread. A `G:` message without a `T:` clears the turn.
@@ -39,8 +40,41 @@ Who builds it:
   page's `R:` through every fifth message. The three AVRCP strings are capped
   (title 120, artist 80, album 200 bytes) so a reply fits one AVRCP packet.
 
+With its own route the bridge's `T:` replaces the phone page's, then `N:` and
+`R:` are added while they fit in the 200 bytes, then `M:` (whole fields only).
+
 The UI rejects `0,0` positions. A position is "fresh" for 10 s; after that the
 NAV screen says the position is old.
+
+## Destination code (UI → bridge, track-skip presses)
+
+The movie has no way to send the bridge text, but its NEXT / PREV buttons
+reach the bridge as AVRCP passthrough keys (with Bluetooth audio the source).
+A destination goes as 20 presses about 320 ms apart (`NS_send`, 40-nav.as):
+
+```
+PREV NEXT PREV NEXT  b15 … b0        PREV = 0, NEXT = 1
+b15-14 command (1 route to a place, 2 stop)   b13-2 place index   b1-0 check
+check = number of 1s in b15-2, mod 4
+```
+
+The place index is its position in the movie's `R_PLACES` (`build/maps/places.txt`,
+the same list the route image carries). The bridge (`bridge/route/keycode.c`)
+holds a PREV for up to 1 s, since it may start a code, and passes everything that
+turns out not to be a code on to the phone; presses of a code never reach the
+phone. A code with gaps over 2 s is dropped. The UI waits for the place in `N:`
+and sends again (3 tries), then says the bridge did not answer.
+
+## Route image (`make route`, flash partition `route`)
+
+`bridge/route/build_graph.py` turns the OSM extract into a drivable graph (down
+to tertiary roads; ~68k junctions, ~102k road pieces for Victoria);
+`bridge/route/ch.py` builds a contraction hierarchy (shortest by travel time,
+checked against plain Dijkstra) and writes `build/route/route.bin` (~3.2 MB;
+format in `bridge/route/route.h`), flashed at 0xD0000 (`make flash-route`). The
+bridge reads it in place (mmap): a route takes a few hundred junctions of search
+and ~35 KB of memory for a moment. Off the route for 4 s at over 8 km/h: a new
+route, at most every 10 s.
 
 ## Board-to-board link (UART, 115200 8N1)
 
@@ -103,6 +137,8 @@ Lines starting with `~`:
 | `~gpslog` | GPS: first fix, then samples at 15 s, 30 s and every minute (measured rate, satellites tracked, strongest signal, MON-RF AGC / jamming / antenna, accuracy, position), this and the last session. "best 0 dBHz" with antenna ok = no view of the sky |
 | `~avlog` / `~avlog clear` | the AVRCP flight recorder (this boot and the previous session with the car) |
 | `~test on` / `off` | fake song and moving position, for the bench |
+| `~nav` / `~nav go <place>` / `~nav stop` | turn-by-turn state; start / stop a route as the UI's code would |
+| `~nav try <place>` | bench: a route from the Melbourne CBD, timed, with its first instructions |
 | `~connectable on` / `off` | let a PC connect to the car side (bench tests) |
 | `~flashpeer [baud]` | USB ↔ phone-side bootloader pass-through (used by `flash_phone.py`) |
 | `~resetpeer` | restart the phone side |

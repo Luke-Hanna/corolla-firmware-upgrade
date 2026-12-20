@@ -14,7 +14,8 @@
 var N = {lat: 0, lng: 0, heading: -1, gpsAt: 0, turnDist: "", turnDir: "", turnStreet: "", turnAt: 0,
    route: [], routeAt: 0, mTitle: "", mArtist: "", mPlaying: false, mAt: 0, last: "",
    dest: null, destName: "", scale: 1, recent: [], posLive: false, mLive: false,
-   speed: -1, speedAt: 0, auto: true, autoWant: -1, autoSince: 0, autoPause: 0};
+   speed: -1, speedAt: 0, auto: true, autoWant: -1, autoSince: 0, autoPause: 0,
+   navState: -1, navPlace: -1, navVer: 0, navLeft: 0, navEta: 0, navAt: 0};
 // posLive: the latest data string still carries a position. The head unit passes
 // the album on only when it changes, so a parked car's position arrives once and
 // then nothing: it stays valid until the bridge sends a string without one (it
@@ -90,6 +91,16 @@ function N_take_data(s)
          }
          N.routeAt = now;
       }
+      else if (t == "N:")                // the bridge's own route: state,place,version,metres,seconds
+      {
+         var q = v.split(",");
+         N.navState = parseInt(q[0]);
+         N.navPlace = parseInt(q[1]);
+         N.navVer = parseInt(q[2]);
+         N.navLeft = parseFloat(q[3]);
+         N.navEta = parseFloat(q[4]);
+         N.navAt = now;
+      }
       else if (t == "M:")
       {
          var m = v.split("~");
@@ -101,6 +112,8 @@ function N_take_data(s)
       }
    }
    if (sawPos && !sawTurn) N.turnDist = "";    // position without a turn: no active guidance
+   if (sawPos && s.indexOf("|N:") < 0) N.navState = 0;   // the bridge has no route
+   NS_heard();
    S.dirty = true;
    return true;
 }
@@ -220,6 +233,17 @@ function N_draw_arrow(mc, dir, s, color)
       mc.lineTo(u * s * 0.75, s * 0.2);
       mc.endFill();
    }
+   else if (dir == "ARR")              // a flag
+   {
+      mc.moveTo(-s * 0.3, s);
+      mc.lineTo(-s * 0.3, -s);
+      mc.lineStyle();
+      mc.beginFill(color, 100);
+      mc.moveTo(-s * 0.3, -s);
+      mc.lineTo(s * 0.6, -s * 0.6);
+      mc.lineTo(-s * 0.3, -s * 0.2);
+      mc.endFill();
+   }
    else
    {
       mc.moveTo(0, s);
@@ -303,12 +327,19 @@ R_add("NAV", "NAV", function (c)
       U_set(c.dist, N_dist_text(N.turnDist));
       U_set(c.street, N.turnStreet);
    }
+   else if (NS_text() != "")
+   {
+      U_set(c.dist, NS_text());
+      U_set(c.street, NS_detail());
+   }
    else
    {
       U_set(c.dist, N_have_pos() ? "No route" : "Waiting for GPS");
       U_set(c.street, N_have_pos() ? "Pick a destination, or start a route on the phone" : "The bridge sends the position");
    }
-   if (N.dest != null && N_have_pos())
+   if (N.dest != null && NS_routing())
+      U_set(c.dest, N.dest.name + "  " + N_dist_text(N.navLeft) + "  " + NS_eta_text(N.navEta));
+   else if (N.dest != null && N_have_pos())
    {
       var d = N_distance(N.lat, N.lng, N.dest.lat, N.dest.lng);
       U_set(c.dest, N.dest.name + "  " + N_dist_text(d) + " " + N_bearing_text(N.lat, N.lng, N.dest.lat, N.dest.lng) + (d < 60 ? "  ARRIVED" : ""));
@@ -524,6 +555,7 @@ function N_set_dest(p)
       }
    }
    N.drawn = "";
+   NS_send(1, N_place_index(p[0]));
    R_show("NAV");
 }
 
@@ -537,7 +569,7 @@ R_add("PLACES", "NAV", function (c)
    c.clear = U_button(c, "clear", CX + CW - 136, 6, 60, 28, "CLEAR", function ()
    {
       if (N_typed != "") N_typed = "";
-      else { N.dest = null; N.drawn = ""; R_show("NAV"); return; }
+      else { N.dest = null; N.drawn = ""; NS_send(2, 0); R_show("NAV"); return; }
       S.dirty = true;
    }, "ghost", 11);
    U_button(c, "back", CX + CW - 72, 6, 64, 28, "BACK", function () { R_show("NAV"); }, "ghost", 11);
@@ -758,4 +790,112 @@ function M_on_mode(mode)
       if (R.screen != "MAP") R_show("MAP");
       M_goto();
    }
+}
+
+// ---------------------------------------------------------------------------
+// Destination to the bridge (it routes; docs/protocols.md "destination code").
+// The only way from here to the bridge is the track-skip buttons: four presses
+// PREV NEXT PREV NEXT, then 16 bits (PREV 0, NEXT 1): 2-bit command (1 route,
+// 2 stop), 12-bit place index in R_PLACES order, 2-bit check (number of 1s in
+// the 14 bits, mod 4). The bridge echoes the place in N:; no echo in NS_WAIT ms
+// and the code goes again, NS_TRIES times. Bluetooth audio must be the source.
+// ---------------------------------------------------------------------------
+var NS = {queue: [], next: 0, cmd: 0, place: -1, tries: 0, sentAt: 0, failed: false, heard: false};
+var NS_GAP = 320;         // ms between presses
+var NS_WAIT = 7000;
+var NS_TRIES = 3;
+var NS_STATES = ["", "No road map on the bridge", "Waiting for GPS", "Finding a route", "No route found",
+   "Head for the route", "", "Finding a new route", "Arrived", "Place not on the bridge"];
+
+function N_place_index(name)
+{
+   var all = N_places();
+   if (all == N_PLACES) return -1;      // the built-in list only: the bridge has no index for it
+   for (var i = 0; i < all.length; i++) if (all[i][0] == name) return i;
+   return -1;
+}
+
+function NS_code(cmd, place)
+{
+   var v = (cmd << 12) | (place & 0xFFF);
+   var ones = 0;
+   for (var b = 0; b < 14; b++) if ((v >> b) & 1) ones++;
+   v = (v << 2) | (ones & 3);
+   var keys = ["01901", "01900", "01901", "01900"];
+   for (var k = 15; k >= 0; k--) keys.push(((v >> k) & 1) ? "01900" : "01901");
+   return keys;
+}
+
+function NS_send(cmd, place)
+{
+   NS.cmd = cmd;
+   NS.place = place;
+   NS.failed = false;
+   NS.heard = false;
+   NS.tries = 0;
+   if (cmd == 1 && place < 0) { NS.failed = true; NS.queue = []; S.dirty = true; return; }
+   NS_go();
+}
+
+function NS_go()
+{
+   NS.queue = NS_code(NS.cmd, NS.place);
+   NS.tries++;
+   NS.next = getTimer();
+   NS.sentAt = 0;
+}
+
+// from the 100 ms timer
+function NS_tick()
+{
+   var now = getTimer();
+   if (NS.queue.length > 0)
+   {
+      if (now < NS.next) return;
+      U_cmd(NS.queue.shift());
+      NS.next = now + NS_GAP;
+      if (NS.queue.length == 0) NS.sentAt = now;
+      return;
+   }
+   if (NS.sentAt == 0 || NS.heard || NS.failed) return;
+   if (now - NS.sentAt < NS_WAIT) return;
+   if (NS.tries < NS_TRIES) NS_go();
+   else { NS.failed = true; S.dirty = true; }
+}
+
+// a data string arrived: did the bridge take the code?
+function NS_heard()
+{
+   if (NS.sentAt == 0 || NS.heard) return;
+   var ok = NS.cmd == 1 ? (N.navPlace == NS.place && N.navState > 0) : N.navState <= 0;
+   if (ok) { NS.heard = true; S.dirty = true; }
+}
+
+function NS_routing() { return N.navState >= 5 && N.navState <= 8 && N.navAt > 0 && getTimer() - N.navAt < 15000; }
+
+function NS_text()
+{
+   if (NS.queue.length > 0) return "Sending destination";
+   if (NS.failed && NS.place < 0 && NS.cmd == 1) return "No route to this place";
+   if (NS.failed) return "Bridge did not answer";
+   if (N.dest == null || N.navState <= 0 || N.navState >= NS_STATES.length) return NS.sentAt > 0 && !NS.heard ? "Sending destination" : "";
+   if (N.navVer > 0 && typeof (R_PLACES_VER) == "number" && N.navVer != R_PLACES_VER) return "Bridge map is a different version";
+   return NS_STATES[N.navState];
+}
+
+function NS_detail()
+{
+   if (NS.queue.length > 0 || (NS.sentAt > 0 && !NS.heard && !NS.failed)) return "Track skips carry it: keep Bluetooth audio on";
+   if (NS.failed && NS.place < 0) return "Not in the bridge's place list";
+   if (NS.failed) return "Switch the source to Bluetooth audio, then pick it again";
+   if (N.navState == 2) return "The bridge GPS needs a clear sky view";
+   if (N.navState == 5) return "Drive onto the first road of the route";
+   if (N.navState == 8) return N.dest == null ? "" : N.dest.name;
+   return "";
+}
+
+function NS_eta_text(s)
+{
+   var m = Math.round(s / 60);
+   return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min";
 }
