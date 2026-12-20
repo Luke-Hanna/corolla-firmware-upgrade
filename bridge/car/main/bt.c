@@ -72,24 +72,62 @@ static const char *addr_str(const uint8_t *a)
 }
 
 // ------------------------------------------------------------------ hooks for the patched stack
+// AVRCP media attribute ids (AVRCP 1.3, 26.1), as the head unit sends them and as the
+// patched stack passes them to the hook. Not ESP_AVRC_MD_ATTR_*: those are bit flags
+// (ALBUM = 4 = "track number" here). Using them sent the data string, which goes in
+// the album, as the track number: the movie never got it ("data: none yet").
+enum { ATTR_TITLE = 1, ATTR_ARTIST = 2, ATTR_ALBUM = 3 };
+
+// The data string goes in the album. A head unit that never asks for the album gets
+// it in the artist instead (or, asking for neither, in the title): the real title
+// and artist travel inside it ("M:1~title~artist") and the movie reads any field.
+// Decided from the fields asked for in earlier requests (a request asks for the
+// title first, so "earlier" = everything seen before this title).
+#define ARTIST_DATA_MAX 100     // title + artist + album stay in one 512-byte packet
+static uint8_t s_attr_seen, s_attr_before;
+
+static bool meta_is_data(void)
+{
+    return !strncmp(s_meta.album, "G:", 2) || !strncmp(s_meta.album, "R:", 2);
+}
+
 int esp_avrc_tg_soekul_elem_attr(uint32_t id, char *buf, int max)
 {
+    static uint8_t asked;                   // attributes already logged (bit per id)
     const char *src;
     int cap;
-    switch (id) {
-    case ESP_AVRC_MD_ATTR_TITLE:
-        s.queries++;
-        if (s.queries <= 3) avlog_add(AV_QUERY, (uint8_t)s.queries, 0, 0, 0);
-        src = s_meta.title; cap = META_TITLE_MAX; break;
-    case ESP_AVRC_MD_ATTR_ARTIST: src = s_meta.artist; cap = META_ARTIST_MAX; break;
-    case ESP_AVRC_MD_ATTR_ALBUM:  src = s_meta.album;  cap = META_ALBUM_MAX;  break;
-    default: return -1;                     // leave the other attributes out
-    }
-    if (max < cap) cap = max;
+    if (id == ATTR_TITLE) s_attr_before = s_attr_seen;
+    if (id < 8) s_attr_seen |= 1u << id;
+    bool known = s_attr_before & 1u << ATTR_TITLE;      // at least one earlier request
+    bool album = s_attr_before & 1u << ATTR_ALBUM;
+    bool artist = s_attr_before & 1u << ATTR_ARTIST;
     portENTER_CRITICAL(&s_meta_mux);
-    int n = strnlen(src, cap);
-    memcpy(buf, src, n);
+    bool data = meta_is_data();
+    switch (id) {
+    case ATTR_TITLE:
+        s.queries++;
+        if (data && known && !album && !artist) { src = s_meta.album; cap = META_TITLE_MAX; }
+        else { src = s_meta.title; cap = META_TITLE_MAX; }
+        break;
+    case ATTR_ARTIST:
+        if (data && known && !album) { src = s_meta.album; cap = ARTIST_DATA_MAX; }
+        else { src = s_meta.artist; cap = META_ARTIST_MAX; }
+        break;
+    case ATTR_ALBUM:  src = s_meta.album;  cap = META_ALBUM_MAX;  break;
+    default:          src = NULL;          cap = 0;               break;  // left out
+    }
+    int n = -1;
+    if (src) {
+        if (max < cap) cap = max;
+        n = strnlen(src, cap);
+        memcpy(buf, src, n);
+    }
     portEXIT_CRITICAL(&s_meta_mux);
+    if (id == ATTR_TITLE && s.queries <= 3) avlog_add(AV_QUERY, (uint8_t)s.queries, 0, 0, 0);
+    if (id < 8 && !(asked & 1u << id)) {    // which fields the head unit reads, and what it got
+        asked |= 1u << id;
+        avlog_add(AV_ATTR, (uint8_t)id, n < 0 ? 0 : n > 255 ? 255 : (uint8_t)n, 0, 0);
+    }
     return n;
 }
 

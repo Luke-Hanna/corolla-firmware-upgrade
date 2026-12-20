@@ -17,6 +17,7 @@ typedef enum {
     AV_KEY,         // a = AVRCP button code
     AV_STREAM,      // a = audio stream started (1) / suspended (0)
     AV_RC_INIT,     // we opened AVRCP ourselves; d = ms we waited for the head unit to
+    AV_ATTR,        // first request for a track-info attribute: a = id, b = bytes answered (capped)
     AV_AUDIO,       // a 30 s window with audio trouble: a = underruns, b = overflows (capped
                     // at 255), c = bit 0 phone-side input missing, bits 1-7 jumps (cuts),
                     // d = encoder stalls > 60 ms << 16 | longest stall so far (ms)

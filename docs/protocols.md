@@ -3,7 +3,12 @@
 ## The data string (album field → UI)
 
 The head unit only passes title, artist and album from Bluetooth to the movie
-(`fav_com_StsUpdBta` args 24, 25, 23). The album carries the data. Fields are
+(`fav_com_StsUpdBta` args 24, 25, 23). The album carries the data. If the head
+unit's earlier GetElementAttributes requests never asked for the album, the bridge
+puts it in the artist instead (cut to 100 bytes), or in the title if it asked for
+neither; the real title and artist are inside it (`M:`). The UI (51.0832 on) takes
+it from whichever field starts with `G:`/`R:`, the longest copy winning. `~avlog`
+records the first request for each attribute and the bytes answered. Fields are
 separated by `|`; each starts with a two-character tag:
 
 | Tag | Format | Meaning |

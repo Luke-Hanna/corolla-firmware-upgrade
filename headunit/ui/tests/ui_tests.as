@@ -99,11 +99,41 @@ T_add(100, function () { SIM_fire("Bta", [2, "1", 23, "G:-37.90659,145.13896|M:1
 T_add(10500, function ()
 {
    T_ok(N_have_pos() && N.lat < -37.9, "position still valid after 10 s with no new data");
+   T_ok(M_title() == "Song" && M_artist() == "Artist", "bridge song still shown after 10 s with no new data");
    SIM_fire("Bta", [2, "1", 23, "G:|M:1~Song~Artist", 68, "1"], 78);
 });
 T_add(100, function ()
 {
    T_ok(!N_have_pos(), "bridge data without a position: no position");
+   SN_go(17);
+});
+
+// ---- the data string arrives in the artist (album empty) or the title -------------------
+T_add(100, function ()
+{
+   N.last = "";
+   SIM_fire("Bta", [2, "1", 23, "", 24, "Real title", 25, "G:-37.5,145.5|M:1~Real title~Real artist", 68, "1"], 78);
+});
+T_add(200, function ()
+{
+   T_ok(N_have_pos() && N.lat == -37.5, "position taken from the artist field");
+   T_ok(M_title() == "Real title" && M_artist() == "Real artist", "artist from inside the data, title as sent");
+   SIM_fire("Bta", [2, "1", 23, "", 24, "G:-37.6,145.6|M:1~Title two~Artist two", 25, "", 68, "1"], 78);
+});
+T_add(200, function ()
+{
+   T_ok(N_have_pos() && N.lat == -37.6, "position taken from the title field");
+   T_ok(M_title() == "Title two" && M_artist() == "Artist two", "title and artist from inside the data");
+   SIM_fire("Bta", [2, "1", 23, "G:-37.7,145.7|M:1~T3~A3", 24, "T3", 25, "G:-37.7,145.7|M:1~T3", 68, "1"], 78);
+});
+T_add(200, function ()
+{
+   T_ok(N.lat == -37.7 && M_artist() == "A3", "the longer copy wins over the cut artist copy");
+   SIM_fire("Bta", [2, "1", 23, "Plain album", 24, "Phone title", 25, "Phone artist", 68, "1"], 78);
+});
+T_add(200, function ()
+{
+   T_ok(!N.posLive && M_title() == "Phone title" && M_artist() == "Phone artist", "plain fields again: phone song, position no longer live");
    SN_go(17);
 });
 

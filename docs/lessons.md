@@ -95,3 +95,7 @@ All of these pass a desktop glance and fail in use:
 - Keep a flight recorder in NVS. Many questions were only answerable from
   what the head unit actually sent during a drive.
 - Back up the card byte for byte before writing it, and verify the backup.
+- Check what crosses an interface with the far end in the loop. A PC as the
+  AVRCP controller (`busctl` on the BlueZ player, plus the bridge's avlog)
+  showed in one run that the album went out as the track number: a constant
+  from the wrong numbering (ESP bit flags vs AVRCP ids) that no test caught.

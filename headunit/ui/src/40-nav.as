@@ -13,7 +13,7 @@
 
 var N = {lat: 0, lng: 0, heading: -1, gpsAt: 0, turnDist: "", turnDir: "", turnStreet: "", turnAt: 0,
    route: [], routeAt: 0, mTitle: "", mArtist: "", mPlaying: false, mAt: 0, last: "",
-   dest: null, destName: "", scale: 2, recent: [], posLive: false};
+   dest: null, destName: "", scale: 2, recent: [], posLive: false, mLive: false};
 // posLive: the latest data string still carries a position. The head unit passes
 // the album on only when it changes, so a parked car's position arrives once and
 // then nothing: it stays valid until the bridge sends a string without one (it
@@ -22,6 +22,12 @@ var N = {lat: 0, lng: 0, heading: -1, gpsAt: 0, turnDist: "", turnDir: "", turnS
 var N_SCALES = [5, 10, 25, 50, 120, 300];     // metres per pixel
 
 // Takes the data string if `s` is one; returns false for an ordinary text.
+function N_is_data(s)
+{
+   var tag = String(s).substr(0, 2);
+   return tag == "G:" || tag == "R:";
+}
+
 function N_take_data(s)
 {
    s = String(s);
@@ -33,6 +39,7 @@ function N_take_data(s)
    var parts = s.split("|");
    var sawTurn = false;
    var sawPos = false;
+   N.mLive = false;
    for (var i = 0; i < parts.length; i++)
    {
       var p = parts[i];
@@ -84,6 +91,7 @@ function N_take_data(s)
          N.mTitle = U_trim(m[1]);
          N.mArtist = U_trim(m[2]);
          N.mAt = now;
+         N.mLive = true;
       }
    }
    if (sawPos && !sawTurn) N.turnDist = "";    // position without a turn: no active guidance
@@ -92,11 +100,12 @@ function N_take_data(s)
 }
 
 function N_fresh() { return N.turnAt > 0 && getTimer() - N.turnAt < 15000; }
-function N_bridge_fresh() { return N.mAt > 0 && getTimer() - N.mAt < 8000; }
+// like the position: the song stays while the latest data string carries it
+function N_bridge_fresh() { return N.mAt > 0 && (N.mLive || getTimer() - N.mAt < 8000); }
 function N_have_pos() { return N.gpsAt > 0 && (N.posLive || getTimer() - N.gpsAt < 10000); }
 
 // the album is no longer data (bridge gone, or another player): no live position
-function N_data_gone() { N.posLive = false; }
+function N_data_gone() { N.posLive = false; N.mLive = false; }
 
 function N_dist_text(m)
 {

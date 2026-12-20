@@ -30,6 +30,8 @@ S.cdTrack = ""; S.cdCount = ""; S.cdTime = ""; S.cdTitle = ""; S.cdArtist = ""; 
 
 // Bluetooth audio
 S.btTitle = ""; S.btArtist = ""; S.btAlbum = ""; S.btDevice = "";
+// what the unit passed, for the SYSTEM page (where does the bridge data arrive?)
+S.rawAlbum = ""; S.rawArtist = ""; S.btaEvents = 0;
 S.btPlaying = false; S.btTime = ""; S.btTrackNo = ""; S.btCount = "";
 S.btSignal = ""; S.btBattery = ""; S.btConnected = false; S.btConText = "";
 
@@ -198,10 +200,23 @@ function E_bta(a)
    var play = E_visible(a[2]);
    if (pause != play) S.btPlaying = pause;
    var album = U_trim(a[23]);
-   if (N_take_data(album)) S.btAlbum = "";
-   else { S.btAlbum = album; N_data_gone(); }
-   S.btTitle = U_trim(a[24]);
-   S.btArtist = U_trim(a[25]);
+   var title = U_trim(a[24]);
+   var artist = U_trim(a[25]);
+   S.rawAlbum = album;
+   S.rawArtist = artist;
+   S.btaEvents++;
+   // The bridge sends its data string in whichever fields the head unit asks it
+   // for (album, artist, or the title if neither); the real title and artist
+   // then come from inside it ("M:"). The longest copy wins: the artist's is cut.
+   var best = "";
+   if (N_is_data(album)) best = album;
+   if (N_is_data(artist) && artist.length > best.length) best = artist;
+   if (N_is_data(title) && title.length > best.length) best = title;
+   if (best != "") N_take_data(best);
+   else N_data_gone();
+   S.btAlbum = N_is_data(album) ? "" : album;
+   S.btArtist = N_is_data(artist) ? "" : artist;
+   S.btTitle = N_is_data(title) ? "" : title;
    S.btSignal = E_arg(a, 50);
    S.btBattery = E_arg(a, 51);
    S.btDevice = U_trim(a[52]);

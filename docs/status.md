@@ -43,9 +43,14 @@ As of release 51.0829 (program 4.83), December 2026.
    after 51 s at 9.8-9.9 Hz (3D, 6-7 sats, +-0.4-1.2 m), ~21 track-info
    reads. NAV said "No position yet" (fixed in 0831: parked position went
    stale). The atlas button is gone: the native picture viewer said
-   "No data" with MAPS on the card, and the user would rather not use it. Now
-   offered 1.3; if still nothing, try `~avrcp 1.4`, and check whether the
-   stock unit shows titles with the phone paired directly.
+   "No data" with MAPS on the card, and the user would rather not use it.
+   Fourth test 20 Dec: SYSTEM said "data: none yet": the bridge never sent
+   the album at all (attribute-id bug, bugs-found.md), so "stale" was not
+   the whole story. Fixed in the bridge (bench: album answered with the
+   data). UI 51.0832 also reads the data from artist or title, for a head
+   unit that never asks for the album, and shows the raw album and artist
+   on SYSTEM. GPS that session: 0 satellites tracked after 60 s (a short
+   session; the first fix took 51 s on the drive before).
 5. **Nav:** with the bridge's GPS (or the phone page), the NAV page shows
    position and heading; with a route on the phone page, the next turn
    stays on screen.

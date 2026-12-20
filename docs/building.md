@@ -47,8 +47,8 @@ The UI tests drive the real movie against `sim/native.as`. They cover:
      (`SD_BACKUP`, restore with `tools/sdwrite.py --restore`) and reads them
      back. About a minute; 0830→0831 was 17 chunks in 14 s.
    - The first time, or if `make sd` refuses: the full copy,
-     `sudo dd if=build/card-0831.img of=/dev/sdX bs=4M conv=fsync status=progress`,
-     then `echo build/card-0831.img > build/sd-last`.
+     `sudo dd if=build/card-0832.img of=/dev/sdX bs=4M conv=fsync status=progress`,
+     then `echo build/card-0832.img > build/sd-last`.
    **Check `/dev/sdX` with `lsblk` first.** `sdwrite.py` refuses any device
    that is not exactly the image's size, but `dd` destroys whatever it's given.
 5. In the car: insert the card with the engine running. Accept the update,

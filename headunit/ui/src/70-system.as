@@ -130,6 +130,8 @@ R_add("SYSTEM", "MORE", function (c)
    lines.push("data: " + (N.last == "" ? "none yet" : U_cut(N.last, 60)));
    lines.push("position: " + (N_have_pos() ? Math.round(N.lat * 100000) / 100000 + ", " + Math.round(N.lng * 100000) / 100000 + "  " + Math.round((now - N.gpsAt) / 1000) + " s old" : "none"));
    lines.push("song from bridge: " + (N_bridge_fresh() ? N.mTitle : "-"));
+   lines.push("from unit (" + S.btaEvents + "): album " + S.rawAlbum.length + " \"" + U_cut(S.rawAlbum, 34) + "\"");
+   lines.push("   artist " + S.rawArtist.length + " \"" + U_cut(S.rawArtist, 40) + "\"");
    lines.push("map: zoom " + M.zoom + "  page " + M.gx + "," + M.gy + (M.failed != undefined ? "  missing " + M.failed : ""));
    U_set(c.t, lines.join("\n"));
 });
