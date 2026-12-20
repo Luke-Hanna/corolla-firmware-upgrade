@@ -13,7 +13,11 @@
 
 var N = {lat: 0, lng: 0, heading: -1, gpsAt: 0, turnDist: "", turnDir: "", turnStreet: "", turnAt: 0,
    route: [], routeAt: 0, mTitle: "", mArtist: "", mPlaying: false, mAt: 0, last: "",
-   dest: null, destName: "", scale: 2, recent: []};
+   dest: null, destName: "", scale: 2, recent: [], posLive: false};
+// posLive: the latest data string still carries a position. The head unit passes
+// the album on only when it changes, so a parked car's position arrives once and
+// then nothing: it stays valid until the bridge sends a string without one (it
+// drops the position itself when its fix is over 2 s old).
 
 var N_SCALES = [5, 10, 25, 50, 120, 300];     // metres per pixel
 
@@ -46,7 +50,9 @@ function N_take_data(s)
             N.gpsAt = now;
             var hd = parseFloat(g[2]);
             N.heading = isNaN(hd) ? -1 : hd;
+            N.posLive = true;
          }
+         else N.posLive = false;         // "G:" with no position: the fix is gone
          sawPos = true;
       }
       else if (t == "T:")
@@ -87,7 +93,10 @@ function N_take_data(s)
 
 function N_fresh() { return N.turnAt > 0 && getTimer() - N.turnAt < 15000; }
 function N_bridge_fresh() { return N.mAt > 0 && getTimer() - N.mAt < 8000; }
-function N_have_pos() { return N.gpsAt > 0 && getTimer() - N.gpsAt < 10000; }
+function N_have_pos() { return N.gpsAt > 0 && (N.posLive || getTimer() - N.gpsAt < 10000); }
+
+// the album is no longer data (bridge gone, or another player): no live position
+function N_data_gone() { N.posLive = false; }
 
 function N_dist_text(m)
 {
@@ -229,8 +238,9 @@ R_add("NAV", "NAV", function (c)
    c.scale = U_text(c, "scale", CX + 8, NAV_BOTTOM - 26, 80, 14, "", 9, C_DIM);
    U_button(c, "out", CX + 8, 224, 44, 42, "\u2212", function () { N.scale = Math.min(N_SCALES.length - 1, N.scale + 1); N.drawn = ""; S.dirty = true; }, "plain", 18);
    U_button(c, "in", CX + 56, 224, 44, 42, "+", function () { N.scale = Math.max(0, N.scale - 1); N.drawn = ""; S.dirty = true; }, "plain", 18);
-   c.go = U_button(c, "go", CX + 104, 224, 104, 42, "DESTINATION", function () { R_show("PLACES"); }, "plain", 12);
-   U_button(c, "atlas", CX + 212, 224, 68, 42, "MAP", function () { M_open_atlas(); }, "plain", 12);
+   // no MAP (atlas) button: the atlas needs the head unit's picture button, and the
+   // live map here runs on the bridge GPS alone
+   c.go = U_button(c, "go", CX + 104, 224, 176, 42, "DESTINATION", function () { R_show("PLACES"); }, "plain", 12);
    N.drawn = "";
    N.bannerDir = "?";
 }, function (c)

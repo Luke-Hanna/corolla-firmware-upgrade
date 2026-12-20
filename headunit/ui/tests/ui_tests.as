@@ -94,6 +94,19 @@ T_add(200, function ()
    SN_go(17);
 });
 
+// ---- a parked car's position arrives once and stays valid ---------------------------
+T_add(100, function () { SIM_fire("Bta", [2, "1", 23, "G:-37.90659,145.13896|M:1~Song~Artist", 68, "1"], 78); });
+T_add(10500, function ()
+{
+   T_ok(N_have_pos() && N.lat < -37.9, "position still valid after 10 s with no new data");
+   SIM_fire("Bta", [2, "1", 23, "G:|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(100, function ()
+{
+   T_ok(!N_have_pos(), "bridge data without a position: no position");
+   SN_go(17);
+});
+
 // ---- radio ---------------------------------------------------------------------
 T_add(200, function () { T_mark(); R_rail_press("RADIO"); });
 T_add(300, function ()

@@ -60,6 +60,11 @@ Found in the new code during the rewrite and fixed before commit:
   overtook it, and a stale walk swallowed later mode changes.
 - A fixed-depth map clip replaced the NAV text fields.
 - A global `W` (the walk) overwrote the layout width `W`.
+- The NAV page said "No position yet" with a good bridge fix: the head unit
+  passes the album to the movie only when it changes, so a parked car's
+  position arrived once and went "stale" after 10 s. The position now stays
+  valid while the latest data string carries one (the bridge drops it itself
+  when its fix is over 2 s old).
 - Audio dropouts every couple of seconds (car and bench): Bluedroid's A2DP
   source queues up to 27 packets while the link is busy, and allocated 4 KB
   for each (110 KB) with ~84 KB of heap free. Every short link pause ran the

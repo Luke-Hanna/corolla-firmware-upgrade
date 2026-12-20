@@ -199,7 +199,7 @@ function E_bta(a)
    if (pause != play) S.btPlaying = pause;
    var album = U_trim(a[23]);
    if (N_take_data(album)) S.btAlbum = "";
-   else S.btAlbum = album;
+   else { S.btAlbum = album; N_data_gone(); }
    S.btTitle = U_trim(a[24]);
    S.btArtist = U_trim(a[25]);
    S.btSignal = E_arg(a, 50);

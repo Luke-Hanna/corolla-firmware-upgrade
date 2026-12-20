@@ -101,7 +101,6 @@ R_add("MORE", "MORE", function (c)
    var items = [
       ["@bt|BLUETOOTH", function () { R_show("BTDEV"); B_open(); }],
       ["@sound|SOUND", function () { U_cmd("00100"); }],
-      ["@map|MAP PAGES", function () { M_open_atlas(); }],
       ["@system|SYSTEM", function () { R_show("SYSTEM"); }]
    ];
    for (var i = 0; i < items.length; i++)

@@ -38,7 +38,12 @@ As of release 51.0829 (program 4.83), December 2026.
    Second test 20 Dec (1.3, head unit opens AVRCP): it asked capabilities,
    play status and track info once; registrations were refused (fixed:
    callback order). Audio dropped out about every 2 s (cause open;
-   `~avlog` now records audio trouble per 30 s window). Now
+   `~avlog` now records audio trouble per 30 s window).
+   Third test 20 Dec: titles shown, no audio trouble logged, GPS first fix
+   after 51 s at 9.8-9.9 Hz (3D, 6-7 sats, +-0.4-1.2 m), ~21 track-info
+   reads. NAV said "No position yet" (fixed in 0831: parked position went
+   stale). The atlas button is gone: the native picture viewer said
+   "No data" with MAPS on the card, and the user would rather not use it. Now
    offered 1.3; if still nothing, try `~avrcp 1.4`, and check whether the
    stock unit shows titles with the phone paired directly.
 5. **Nav:** with the bridge's GPS (or the phone page), the NAV page shows
