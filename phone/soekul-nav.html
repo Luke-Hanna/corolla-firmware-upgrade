@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<title>SOEKUL Nav</title>
+<!--
+  Phone page for SOEKUL. Plays music from the phone's files and, while
+  navigating, puts the position, next turn and route in the track's album
+  field (Media Session). Over Bluetooth that reaches the head unit, where the
+  SOEKUL UI draws it (docs/protocols.md has the format):
+      G:<lat>,<lon>,<heading>|T:<metres>,<dir>,<street>     every 2 s
+      R:<lat>,<lon>,...                                      every 3rd update
+  Routing: OSRM demo server; addresses: Nominatim. Both need mobile data
+  once per route. Nothing else leaves the phone.
+-->
+<style>
+:root{--bg:#0b0e13;--panel:#161b23;--raise:#202733;--acc:#ffa62b;--txt:#edf0f4;--dim:#8a94a3}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 14px 20px}
+h1{font-size:14px;letter-spacing:3px;color:var(--acc);padding:16px 2px 10px}
+.card{background:var(--panel);border-radius:12px;padding:14px;margin-bottom:12px}
+.lbl{font-size:11px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.now{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--dim);font-size:13px}
+.row{display:flex;gap:10px;margin-top:10px}
+button{flex:1;padding:14px 0;border-radius:10px;background:var(--raise);border:0;color:var(--txt);font:600 16px system-ui,sans-serif}
+button.acc{background:var(--acc);color:#1a1206}
+input{width:100%;background:var(--raise);border:0;color:var(--txt);border-radius:10px;padding:12px;font:inherit}
+.mono{font:12px/1.5 ui-monospace,monospace;color:var(--dim);word-break:break-all}
+.ok{color:#52c47a}.warn{color:#ffa62b}.err{color:#e0524f}
+#pick{display:none}
+</style>
+</head>
+<body>
+<h1>SOEKUL NAV</h1>
+<div class="card">
+  <div class="lbl">Music</div>
+  <div class="now" id="title">No music loaded</div>
+  <div class="sub" id="meta">Load songs from Files</div>
+  <div class="row"><button id="prev">&#9198;</button><button id="pp">&#9654;</button><button id="next">&#9197;</button></div>
+  <div class="row"><button id="pickb">LOAD MUSIC</button></div>
+  <input type="file" id="pick" accept="audio/*" multiple>
+</div>
+<div class="card">
+  <div class="lbl">Destination: address or lat,lon</div>
+  <input id="dest" placeholder="Flinders Street Station, Melbourne" autocomplete="off">
+  <div class="row"><button class="acc" id="start">START</button><button id="stop">STOP</button></div>
+  <div class="mono" id="nav" style="margin-top:10px">Idle.</div>
+</div>
+<div class="card"><div class="lbl">Sent to the car</div><div class="mono" id="log">-</div></div>
+<div class="card sub">Music keeps playing with the screen locked. The position only updates
+while this page is on screen (phones pause location for background pages);
+the car's own GPS covers that when the bridge is fitted.</div>
+<audio id="au" preload="auto"></audio>
+<audio id="keep" loop preload="auto"></audio>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var au = $("au"), keep = $("keep");
+var files = [], idx = 0;
+var watchId = null, wakeLock = null, timer = null, tick = 0;
+var pos = null, prev = null, heading = -1, dest = null, route = null, offRoute = 0, routing = false;
+
+// a second of silence on loop keeps the page's audio session alive
+keep.src = (function () {
+  var n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  function s(o, t) { for (var i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); }
+  s(0, "RIFF"); v.setUint32(4, 36 + n, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, n, true); v.setUint32(28, n, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, "data"); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  var bin = ""; b.forEach(function (c) { bin += String.fromCharCode(c); });
+  return "data:audio/wav;base64," + btoa(bin);
+})();
+
+function show(id, msg, cls) { $(id).className = "mono " + (cls || ""); $(id).textContent = msg; }
+function songName() { return files.length ? files[idx].name.replace(/\.[a-z0-9]{2,4}$/i, "").replace(/_+/g, " ").trim() : "SOEKUL"; }
+
+// ---- music -------------------------------------------------------------------
+function load(i, play) {
+  if (!files.length) return;
+  idx = (i + files.length) % files.length;
+  if (au.src) URL.revokeObjectURL(au.src);
+  au.src = URL.createObjectURL(files[idx]);
+  $("title").textContent = songName();
+  $("meta").textContent = (idx + 1) + " of " + files.length;
+  if (play) au.play().catch(function () {});
+  publish(lastAlbum);
+}
+$("pickb").onclick = function () { $("pick").click(); };
+$("pick").onchange = function (e) { files = Array.prototype.slice.call(e.target.files); load(0, true); };
+$("pp").onclick = function () { if (au.paused) au.play(); else au.pause(); };
+$("next").onclick = function () { load(idx + 1, true); };
+$("prev").onclick = function () { load(idx - 1, true); };
+au.onended = function () { load(idx + 1, true); };
+au.onplay = function () { $("pp").innerHTML = "&#10074;&#10074;"; };
+au.onpause = function () { $("pp").innerHTML = "&#9654;"; };
+if ("mediaSession" in navigator) {
+  var acts = { play: function () { au.play(); }, pause: function () { au.pause(); },
+               previoustrack: function () { load(idx - 1, true); }, nexttrack: function () { load(idx + 1, true); } };
+  Object.keys(acts).forEach(function (a) { try { navigator.mediaSession.setActionHandler(a, acts[a]); } catch (e) {} });
+}
+
+// the album field carries the data; title stays the song
+var lastAlbum = "";
+function publish(album) {
+  lastAlbum = album || "";
+  if (!("mediaSession" in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: songName(), artist: "SOEKUL NAV", album: lastAlbum || "SOEKUL" });
+    if (album) show("log", album);
+  } catch (e) { show("log", "Media Session: " + e.message, "err"); }
+}
+
+// ---- geometry --------------------------------------------------------------------
+function dist(a, b) {
+  var R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dg = (b[1] - a[1]) * r;
+  var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function bearing(a, b) {
+  var r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r);
+  var x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+function clean(s) { return String(s || "").replace(/[|~,]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40); }
+function dirOf(m) {
+  var mod = (m.modifier || "").toLowerCase();
+  if (m.type === "arrive") return "ARR";
+  if (mod.indexOf("uturn") >= 0) return "UTR";
+  if (mod.indexOf("slight") >= 0) return mod.indexOf("left") >= 0 ? "SL" : "SR";
+  if (mod.indexOf("left") >= 0) return "L";
+  if (mod.indexOf("right") >= 0) return "R";
+  return "STR";
+}
+
+// ---- routing -------------------------------------------------------------------------
+function geocode(text) {
+  var m = text.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (m) return Promise.resolve([parseFloat(m[1]), parseFloat(m[2])]);
+  return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(text))
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.length) throw new Error("address not found"); return [parseFloat(j[0].lat), parseFloat(j[0].lon)]; });
+}
+
+// Steps keep the index of their route point, so "next turn" is the first step
+// ahead of our place on the line: a passed turn can never stay on screen.
+function fetchRoute(from, to) {
+  routing = true;
+  return fetch("https://router.project-osrm.org/route/v1/driving/" + from[1] + "," + from[0] + ";" + to[1] + "," + to[0] +
+      "?overview=full&geometries=geojson&steps=true")
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.routes || !j.routes.length) throw new Error("no route");
+      var r = j.routes[0];
+      var pts = r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+      var steps = r.legs[0].steps.slice(1).map(function (s) {
+        var p = [s.maneuver.location[1], s.maneuver.location[0]];
+        var best = 0, bd = Infinity;
+        for (var i = 0; i < pts.length; i++) { var d = dist(p, pts[i]); if (d < bd) { bd = d; best = i; } }
+        return { at: best, p: p, dir: dirOf(s.maneuver), name: clean(s.name || s.ref || "") };
+      });
+      route = { pts: pts, steps: steps, here: 0, length: r.distance };
+      offRoute = 0;
+      routing = false;
+      return route;
+    }, function (e) { routing = false; throw e; });
+}
+
+function placeOnRoute(p) {
+  var best = route.here, bd = Infinity;
+  var hi = Math.min(route.pts.length - 1, route.here + 200);
+  for (var i = route.here; i <= hi; i++) { var d = dist(p, route.pts[i]); if (d < bd) { bd = d; best = i; } }
+  route.here = best;
+  return bd;
+}
+
+function nextStep(p) {
+  for (var i = 0; i < route.steps.length; i++) {
+    var s = route.steps[i];
+    if (s.at > route.here || (s.at == route.here && dist(p, s.p) > 20)) return { dist: dist(p, s.p), dir: s.dir, name: s.name };
+  }
+  return null;
+}
+
+// ---- what goes to the car ------------------------------------------------------------------
+function message() {
+  tick++;
+  var head = heading >= 0 ? Math.round(heading) : "";
+  var g = "G:" + pos[0].toFixed(5) + "," + pos[1].toFixed(5) + (head === "" ? "" : "," + head);
+  if (!route) return g;
+  var off = placeOnRoute(pos);
+  offRoute = off > 60 ? offRoute + 1 : 0;
+  if (offRoute >= 3 && !routing && dest) {           // left the route: ask for a new one
+    show("nav", "Off the route, finding a new one...", "warn");
+    fetchRoute(pos, dest).then(function (r) { show("nav", "New route: " + Math.round(r.length / 100) / 10 + " km", "ok"); },
+                               function (e) { show("nav", "Route error: " + e.message, "err"); });
+  }
+  if (tick % 3 === 0) {
+    var pts = [];
+    for (var k = route.here; k < route.pts.length && pts.length < 9; k += 2)
+      pts.push(route.pts[k][0].toFixed(5) + "," + route.pts[k][1].toFixed(5));
+    if (pts.length >= 2) return "R:" + pts.join(",");
+  }
+  var s = nextStep(pos);
+  if (s) g += "|T:" + Math.round(s.dist) + "," + s.dir + "," + s.name;
+  return g;
+}
+
+function onPosition(p) {
+  var now = [p.coords.latitude, p.coords.longitude];
+  if (p.coords.heading != null && !isNaN(p.coords.heading) && p.coords.speed > 1.5) heading = p.coords.heading;
+  else if (prev && dist(prev, now) > 8) heading = bearing(prev, now);
+  if (!prev || dist(prev, now) > 8) prev = now;
+  pos = now;
+}
+
+$("start").onclick = function () {
+  if (!("geolocation" in navigator)) { show("nav", "This phone gives no location", "err"); return; }
+  if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }).catch(function () {});
+  keep.play().catch(function () {});
+  if (watchId === null)
+    watchId = navigator.geolocation.watchPosition(onPosition, function (e) { show("nav", "Location: " + e.message, "err"); },
+                                                  { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+  if (!timer) timer = setInterval(function () { if (pos) publish(message()); }, 2000);
+  var text = $("dest").value.trim();
+  if (!text) { show("nav", "Sending the position.", "ok"); return; }
+  show("nav", "Finding the destination...", "warn");
+  geocode(text).then(function (d) {
+    dest = d;
+    show("nav", "Waiting for a position...", "warn");
+    return new Promise(function (ok) { (function wait() { if (pos) ok(); else setTimeout(wait, 500); })(); });
+  }).then(function () { return fetchRoute(pos, dest); })
+    .then(function (r) { show("nav", "Route: " + Math.round(r.length / 100) / 10 + " km, " + r.steps.length + " turns", "ok"); })
+    .catch(function (e) { show("nav", "Route error: " + e.message + " (the position is still sent)", "err"); });
+};
+
+$("stop").onclick = function () {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+  clearInterval(timer);
+  timer = null;
+  route = dest = null;
+  publish("");
+  show("nav", "Stopped.");
+};
+
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState !== "visible") return;
+  keep.play().catch(function () {});
+  if (!wakeLock && "wakeLock" in navigator) navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }).catch(function () {});
+});
+</script>
+</body>
+</html>
