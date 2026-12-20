@@ -19,12 +19,13 @@ TILES      ?= $(HOME)/.cache/soekul-tiles
 IDF_ENV = export IDF_TOOLS_PATH=$(IDF_TOOLS); . $(IDF)/export.sh >/dev/null;
 RELEASE = $(shell python3 -c "import json;print(json.load(open('headunit/release.json'))['header'])")
 CARD    = build/card-$(RELEASE).img
+SD_BACKUP ?= build/sd-backup
 
-.PHONY: help ui sim ui-test atlas card verify test test-gavn test-bridge test-ui bridge bridge-car bridge-phone \
+.PHONY: help ui sim ui-test atlas card verify sd test test-gavn test-bridge test-ui bridge bridge-car bridge-phone \
         flash-car flash-phone monitor clean
 
 help:
-	@echo "head unit:  ui  sim  ui-test  atlas  card  verify"
+	@echo "head unit:  ui  sim  ui-test  atlas  card  verify  sd DEV=/dev/sdX"
 	@echo "bridge:     bridge  bridge-car  bridge-phone  flash-car  flash-phone  monitor"
 	@echo "checks:     test (= test-gavn test-bridge test-ui)"
 	@echo "card image: $(CARD) from STOCK=$(STOCK)"
@@ -49,6 +50,16 @@ card: ui
 
 verify:
 	cd headunit && python3 -m gavn verify ../$(CARD) --stock $(STOCK) --ui ../build/ui/soekul.swf
+
+# update a card already holding the image named in build/sd-last: writes only the
+# changed 4 MiB chunks (about a minute instead of ~25), backup of them in SD_BACKUP
+sd:
+	@test -n "$(DEV)" || { echo "usage: make sd DEV=/dev/sdX  (lsblk: the 3.7 GB card)"; exit 2; }
+	@test -f build/sd-last || { echo "build/sd-last missing: write the card in full once (building.md)"; exit 2; }
+	mkdir -p $(SD_BACKUP)
+	sudo python3 tools/sdwrite.py --device $(DEV) --last $$(cat build/sd-last) --image $(CARD) \
+	    --backup $(SD_BACKUP)/sd-before-$(RELEASE).chunks
+	echo $(CARD) > build/sd-last
 
 # ---- checks --------------------------------------------------------------------------
 test: test-gavn test-bridge test-ui
