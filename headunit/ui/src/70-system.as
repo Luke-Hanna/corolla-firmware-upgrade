@@ -3,7 +3,7 @@
 //  SYSTEM (diagnostics) and the fallback for native pages without a screen.
 // ============================================================================
 
-var SOEKUL_VERSION = "SOEKUL 2.0";
+var SOEKUL_VERSION = "SOEKUL 2.0  \u00b7  " + SOEKUL_RELEASE;
 
 // ---------------------------------------------------------------------------
 // AGREE: native caution screens 22-28 must be answered, or the native side

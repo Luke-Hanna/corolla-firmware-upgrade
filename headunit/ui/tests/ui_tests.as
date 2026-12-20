@@ -35,6 +35,7 @@ function T_add(wait, fn) { T.steps.push([wait, fn]); }
 // ---- pure functions ---------------------------------------------------------
 T_add(0, function ()
 {
+   T_ok(_root.boot._visible && _root.boot.ver.text == "version " + SOEKUL_RELEASE && SOEKUL_RELEASE.length == 7, "start-up screen shows the version");
    T_ok(U_one_arg("00401") && U_one_arg("00500") && U_one_arg("01100"), "radio and CD BIDs go alone");
    T_ok(U_one_arg("02783") && U_one_arg("04100") && U_one_arg("04200") && U_one_arg("04304"), "INFO, agree, camera, alert BIDs go alone");
    T_ok(!U_one_arg("02213") && !U_one_arg("01910") && !U_one_arg("00412") && !U_one_arg("02900"), "Bluetooth, phone, picture BIDs go with 0");
@@ -184,6 +185,7 @@ T_add(300, function ()
 T_add(100, function () { T_mark(); R_show("BTDEV"); B_open("02786"); });
 T_add(3500, function ()
 {
+   T_ok(_root.boot == undefined && getTimer() > 3400, "start-up screen gone after 3.4 s");
    T_ok(T_has("00416,0") && T_has("02783") && T_has("02786"), "walk INFO > BLUETOOTH > CONNECT PLAYER");
    T_ok(S.mode == "100" && S.dmnView == 2 && R.screen == "BTDEV", "device page in the player view");
    T_ok(R.content.row0._visible && R.content.row0.t.text == "Pixel 8", "paired devices listed");

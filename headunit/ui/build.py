@@ -11,6 +11,7 @@ frame by JPEXS Free Flash Decompiler (`-importScript`). Set FFDEC to the
 path of ffdec.jar, or run tools/get-ffdec.sh to fetch it into tools/ffdec/.
 """
 import argparse
+import json
 import os
 import shutil
 import struct
@@ -73,8 +74,15 @@ def sources(kind, extra=()):
     return files + [Path(e) for e in extra]
 
 
+def release_header():
+    """The card's version, so the movie shows the same number the unit does."""
+    r = json.loads((HERE.parent / "release.json").read_text())
+    return ('var SOEKUL_RELEASE = "51.%s";\nvar SOEKUL_PROGRAM = "%s";\nvar SOEKUL_DATE = "%s";\n'
+            % (r["header"], r["program"], r["date"]))
+
+
 def script(kind, extra=()):
-    parts = []
+    parts = ["// ---- release.json ----\n" + release_header()]
     for f in sources(kind, extra):
         parts.append("// ---- %s ----\n" % f.name)
         parts.append(f.read_text())
