@@ -348,10 +348,14 @@ void bt_start(const config_t *cfg, bt_key_fn on_key)
     memcpy(code, s.pin, strlen(s.pin));
     esp_bt_gap_set_pin(ESP_BT_PIN_TYPE_FIXED, strlen(s.pin), code);
 
-    esp_avrc_ct_init();
+    // callbacks first: init completes on the BT task, and its "init done" event
+    // (where the notification capabilities are set) is lost if nobody listens yet.
+    // Lost, the stack refused the head unit's PLAY_STATUS / TRACK_CHANGE
+    // registrations, so it read the track info (and the position) only once.
     esp_avrc_ct_register_callback(ct_cb);
-    esp_avrc_tg_init();
+    esp_avrc_ct_init();
     esp_avrc_tg_register_callback(tg_cb);
+    esp_avrc_tg_init();
 
     esp_a2d_register_callback(a2d_cb);
     esp_a2d_source_register_data_callback(a2d_data);

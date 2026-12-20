@@ -34,7 +34,11 @@ As of release 51.0829 (program 4.83), December 2026.
    name/PIN; the bridge pins the car.
 4. **Track info:** the MUSIC page shows the phone's song title and artist
    through the bridge. `~avlog` after the drive shows what the head unit
-   asked. Test 20 Dec (AVRCP 1.6 offered): it asked nothing at all. Now
+   asked. Test 20 Dec (AVRCP 1.6 offered): it asked nothing at all.
+   Second test 20 Dec (1.3, head unit opens AVRCP): it asked capabilities,
+   play status and track info once; registrations were refused (fixed:
+   callback order). Audio dropped out about every 2 s (cause open;
+   `~avlog` now records audio trouble per 30 s window). Now
    offered 1.3; if still nothing, try `~avrcp 1.4`, and check whether the
    stock unit shows titles with the phone paired directly.
 5. **Nav:** with the bridge's GPS (or the phone page), the NAV page shows

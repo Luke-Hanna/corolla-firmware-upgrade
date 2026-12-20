@@ -17,6 +17,8 @@ typedef enum {
     AV_KEY,         // a = AVRCP button code
     AV_STREAM,      // a = audio stream started (1) / suspended (0)
     AV_RC_INIT,     // we opened AVRCP ourselves; d = ms we waited for the head unit to
+    AV_AUDIO,       // a 30 s window with audio trouble: a = underruns, b = overflows (capped
+                    // at 255), c = phone-side input missing (1), d = frames sent to the car
 } av_kind_t;
 
 void avlog_boot(void);                                       // call once after NVS is up

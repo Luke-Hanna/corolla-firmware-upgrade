@@ -20,6 +20,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gps.h"
+#include "gpslog.h"
 #include "navdata.h"
 #include "nvs_flash.h"
 #include "phone.h"
@@ -61,13 +62,15 @@ void app_main(void)
     config_t cfg;
     config_load(&cfg);
     avlog_boot();
+    gpslog_boot();
     phone_start();
     printf("#GPS %s\n", gps_start() ? "configured: 10 Hz" : "NOT ANSWERING");
     printf("#I2S input %s\n", audio_start() ? "running" : "FAILED");
     bt_start(&cfg, on_car_key);
     console_start();
 
-    uint32_t last_meta = 0, last_report = 0;
+    uint32_t last_meta = 0, last_report = 0, last_audio = 0;
+    audio_stats_t a0 = {0};
     for (;;) {
         uint32_t t = (uint32_t)(esp_timer_get_time() / 1000);
         if (t - last_meta >= 200 && !phone_bridging()) {   // 5 Hz
@@ -77,7 +80,21 @@ void app_main(void)
             last_meta = t;
         }
         bt_tick();
+        if (t - last_audio >= 30000) {     // flight recorder: audio trouble while streaming
+            audio_stats_t a1;
+            bt_status_t b;
+            audio_stats(&a1);
+            bt_status(&b);
+            uint32_t under = a1.underruns - a0.underruns, over = a1.overruns - a0.overruns;
+            bool no_input = a1.i2s_frames == a0.i2s_frames;
+            if (b.streaming && last_audio && (under || over || no_input))
+                avlog_add(AV_AUDIO, under > 255 ? 255 : under, over > 255 ? 255 : over, no_input,
+                          a1.out_frames - a0.out_frames);
+            a0 = a1;
+            last_audio = t;
+        }
         avlog_save();
+        gpslog_tick();
         if (t - last_report >= 30000 && !phone_bridging()) {
             console_report();
             last_report = t;

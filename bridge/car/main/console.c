@@ -17,6 +17,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gps.h"
+#include "gpslog.h"
 #include "phone.h"
 
 static volatile bool s_test;
@@ -33,6 +34,7 @@ static const char HELP[] =
     "~avrcp 1.3|1.4|1.6      AVRCP version offered to the head unit (restarts; 1.6 = stock stack)\n"
     "~rcwait 20              seconds the head unit gets to open AVRCP before we do (restarts)\n"
     "~avlog [clear]          what the head unit did over AVRCP (kept across power-off)\n"
+    "~gpslog                 GPS fixes, rate and positions (this and the last session)\n"
     "~test on|off            fake track info + moving position every 2 s\n"
     "~connectable on|off     let a PC connect (bench tests)\n"
     "~flashpeer [baud]       pass-through to the phone side's bootloader (tools/flash_phone.py)\n"
@@ -134,6 +136,7 @@ static void handle(char *line)
         restart("AVRCP wait saved");
     } else if (!strcmp(lower, "~avlog")) avlog_print();
     else if (!strcmp(lower, "~avlog clear")) avlog_clear();
+    else if (!strcmp(lower, "~gpslog")) gpslog_print();
     else if (!strcmp(lower, "~test on") || !strcmp(lower, "~test off")) {
         s_test = !strcmp(lower, "~test on");
         printf("#test mode %s\n", s_test ? "on: track info changes every 2 s" : "off");

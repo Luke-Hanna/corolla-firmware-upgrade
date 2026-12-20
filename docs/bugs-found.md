@@ -60,6 +60,11 @@ Found in the new code during the rewrite and fixed before commit:
   overtook it, and a stale walk swallowed later mode changes.
 - A fixed-depth map clip replaced the NAV text fields.
 - A global `W` (the walk) overwrote the layout width `W`.
+- The car side registered its AVRCP target callback after `esp_avrc_tg_init`.
+  Init finishes on the BT task, so the "init done" event (where the
+  notification capabilities are set) could be lost: `notify OFF`, and the
+  stack refused the head unit's PLAY_STATUS / TRACK_CHANGE registrations.
+  *In car*: it read track info once and never again (no position on the map).
 - The phone side's 16 KB audio buffer overflowed several times a minute
   (Bluetooth delivers bursts of up to ~43 KB), which would be heard as small
   skips. Found on the bench after flashing; now 64 KB, 0 drops.
