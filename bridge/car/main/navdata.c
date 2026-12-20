@@ -78,7 +78,7 @@ void navdata_build(navdata_t *o, bool test_mode)
         navdata_fmt_deg(lon, sizeof lon, 1449631000L + (long)n * 5000L);
         snprintf(o->title, sizeof o->title, "SOEKUL test %u", n);
         strcpy(o->artist, "bench");
-        snprintf(o->album, sizeof o->album, "G:-37.81360,%s,90|M:1~%s~bench", lon, o->title);
+        snprintf(o->album, sizeof o->album, "G:-37.81360,%s,90|S:%u|M:1~%s~bench", lon, 20 + (n * 7) % 100, o->title);
         o->playing = true;
         strcpy(o->source, "test");
         return;
@@ -107,7 +107,9 @@ void navdata_build(navdata_t *o, bool test_mode)
     }
 
     char pos[48] = "";
+    long kmh = -1;                      // speed for the map's auto zoom (bridge GPS only)
     if (have_fix) {
+        kmh = (long)((fix.speed_mm_s > 0 ? fix.speed_mm_s : 0) * 36 / 10000);
         size_t n = navdata_fmt_deg(pos, sizeof pos, fix.lat);
         pos[n++] = ',';
         n += navdata_fmt_deg(pos + n, sizeof pos - n, fix.lon);
@@ -133,6 +135,7 @@ void navdata_build(navdata_t *o, bool test_mode)
     strip_seps(mt);
     strip_seps(ma);
     int n = snprintf(o->album, sizeof o->album, "G:%s", pos);
+    if (kmh >= 0 && n < (int)sizeof o->album) n += snprintf(o->album + n, sizeof o->album - n, "|S:%ld", kmh);
     if (turn[0] && n < (int)sizeof o->album) n += snprintf(o->album + n, sizeof o->album - n, "|%s", turn);
     if (music && n < (int)sizeof o->album)
         snprintf(o->album + n, sizeof o->album - n, "|M:%d~%s~%s", o->playing, mt, ma);

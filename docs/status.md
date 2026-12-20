@@ -51,6 +51,10 @@ As of release 51.0829 (program 4.83), December 2026.
    unit that never asks for the album, and shows the raw album and artist
    on SYSTEM. GPS that session: 0 satellites tracked after 60 s (a short
    session; the first fix took 51 s on the drive before).
+   Fifth test 20 Dec (0832): position reached NAV; head unit asks for the
+   album (52 bytes answered). NAV was only a grid, and updated slowly (40
+   track-info reads all drive). 0833: road map of all Victoria, place search
+   for ~3000 places, speed auto zoom; avlog now times change -> read.
 5. **Nav:** with the bridge's GPS (or the phone page), the NAV page shows
    position and heading; with a route on the phone page, the next turn
    stays on screen.

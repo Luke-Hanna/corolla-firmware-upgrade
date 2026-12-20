@@ -20,12 +20,14 @@ IDF_ENV = export IDF_TOOLS_PATH=$(IDF_TOOLS); . $(IDF)/export.sh >/dev/null;
 RELEASE = $(shell python3 -c "import json;print(json.load(open('headunit/release.json'))['header'])")
 CARD    = build/card-$(RELEASE).img
 SD_BACKUP ?= build/sd-backup
+OSM_PY   ?= python3
+OSM_BBOX ?= -39.25,140.90,-33.95,150.05
 
-.PHONY: help ui sim ui-test atlas card verify sd test test-gavn test-bridge test-ui bridge bridge-car bridge-phone \
+.PHONY: help roads ui sim ui-test atlas card verify sd test test-gavn test-bridge test-ui bridge bridge-car bridge-phone \
         flash-car flash-phone monitor clean
 
 help:
-	@echo "head unit:  ui  sim  ui-test  atlas  card  verify  sd DEV=/dev/sdX"
+	@echo "head unit:  roads  ui  sim  ui-test  card  verify  sd DEV=/dev/sdX"
 	@echo "bridge:     bridge  bridge-car  bridge-phone  flash-car  flash-phone  monitor"
 	@echo "checks:     test (= test-gavn test-bridge test-ui)"
 	@echo "card image: $(CARD) from STOCK=$(STOCK)"
@@ -40,6 +42,12 @@ sim:
 
 atlas:
 	python3 headunit/maps/build_atlas.py --out build/atlas --cache $(TILES)
+
+# NAV road map + place search from an OpenStreetMap extract (needs pyosmium: OSM_PY is a
+# python that has it). Victoria: download.openstreetmap.fr/extracts/oceania/australia/
+roads:
+	@test -n "$(OSM_PBF)" || { echo "set OSM_PBF (e.g. in local.mk) to a .osm.pbf extract"; exit 2; }
+	$(OSM_PY) -I headunit/maps/roads.py $(OSM_PBF) --bbox=$(OSM_BBOX) -o build/maps/roads.as
 
 # card image = stock card + new UI + release stamp + map atlas (if built)
 card: ui

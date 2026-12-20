@@ -63,8 +63,13 @@ def skeleton():
     return b"FWS" + bytes([8]) + struct.pack("<I", 8 + len(body)) + body
 
 
+ROADS = REPO / "build" / "maps" / "roads.as"   # `make roads` (optional: without it, NAV has no roads)
+
+
 def sources(kind, extra=()):
     src = sorted((HERE / "src").glob("*.as"))
+    if ROADS.exists():
+        src = src[:1] + [ROADS] + src[1:]
     if kind == "car":
         return src
     # stand-in host objects right after the core, the native model at the end

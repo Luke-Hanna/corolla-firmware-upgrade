@@ -14,6 +14,7 @@ separated by `|`; each starts with a two-character tag:
 | Tag | Format | Meaning |
 |---|---|---|
 | `G:` | `lat,lon[,heading]` | position, decimal degrees (5 places); heading in degrees from north, omitted when unknown (stationary) |
+| `S:` | `km/h` | speed from the bridge GPS (whole km/h), right after `G:`; drives the NAV page's auto zoom |
 | `T:` | `metres,dir,street` | next turn; dir is `L`, `R`, `SL`, `SR`, `UTR`, `STR`, `ARR`; the street may contain commas (it is everything after the second comma) |
 | `M:` | `playing~title~artist` | the phone's own state (`1` playing / `0` not); the car-side bridge adds this because the head unit's own title can lag |
 | `R:` | `lat,lon,lat,lon,…` | route ahead, up to ~9 points; sent instead of the usual message every few updates |

@@ -132,7 +132,7 @@ R_add("SYSTEM", "MORE", function (c)
    lines.push("song from bridge: " + (N_bridge_fresh() ? N.mTitle : "-"));
    lines.push("from unit (" + S.btaEvents + "): album " + S.rawAlbum.length + " \"" + U_cut(S.rawAlbum, 34) + "\"");
    lines.push("   artist " + S.rawArtist.length + " \"" + U_cut(S.rawArtist, 40) + "\"");
-   lines.push("map: zoom " + M.zoom + "  page " + M.gx + "," + M.gy + (M.failed != undefined ? "  missing " + M.failed : ""));
+   lines.push(RD_status());
    U_set(c.t, lines.join("\n"));
 });
 

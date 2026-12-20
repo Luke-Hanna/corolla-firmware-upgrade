@@ -93,11 +93,11 @@ int main(void)
     s_fix = (gps_fix_t){.fix_type = 3, .ok = true, .sats = 9, .lat = -378136049L, .lon = 1449631000L,
                         .speed_mm_s = 500, .heading_e5 = 9000000, .age_ms = 100};
     d = build();
-    CHECK(!strncmp(d.album, "G:-37.81360,144.96310|T:100,R,Other St", 38), "own GPS position, no heading when slow");
+    CHECK(!strncmp(d.album, "G:-37.81360,144.96310|S:1|T:100,R,Other St", 42), "own GPS position, speed, no heading when slow");
     CHECK(!strcmp(d.source, "gps"), "source gps");
     s_fix.speed_mm_s = 5000;
     d = build();
-    CHECK(!strncmp(d.album, "G:-37.81360,144.96310,90|", 25), "heading when moving");
+    CHECK(!strncmp(d.album, "G:-37.81360,144.96310,90|S:18|", 30), "heading and speed (km/h) when moving");
 
     // separators in song text never break the string
     strcpy(s_phone.title, "A|B~C");

@@ -87,17 +87,42 @@ dirty, and once a second regardless. It only writes text that changed.
 `N_take_data` reads the data string ([protocols.md](protocols.md)) from the
 Bluetooth album, wherever it comes from (bridge or phone page).
 
-- **NAV** draws a north-up/heading-up vector map: the route, the destination
-  and a heading arrow, inside a mask. The scale text sits outside the mask,
-  because device text vanishes inside one.
+- **NAV** draws a north-up road map of all of Victoria (`41-roads.as`, data
+  from `make roads`, below), then the route, the destination and a heading
+  arrow, inside a mask. The scale text sits outside the mask, because device
+  text vanishes inside one. Roads are drawn once around an anchor and then
+  only moved; they are drawn again near the edge or on a new scale, a slice
+  per 100 ms tick (40 ms at most, nearest tiles first), so a slow unit fills
+  the map in rather than freezing. SYSTEM shows how long a drawing took.
+  Streets at 5-10 m/px, secondary roads up to 50 m/px, main roads always.
+- **Auto zoom:** with the bridge's speed (`S:`), 10 m/px under 60 km/h,
+  25 m/px from 60, 50 m/px from 90 (back in under 50 / 80), each change held
+  4 s first. + / - take the zoom over; AUTO gives it back. Picking a
+  destination shows the trip for 10 s first.
 - The info column shows the next turn (arrow, distance, street) while one is
   fresh, otherwise the song.
-- **PLACES:** an on-screen keyboard searching 60 built-in places plus
+- **PLACES:** an on-screen keyboard searching every Victorian city, town,
+  suburb, village and locality (about 3000, `R_PLACES`, biggest first) plus
   recently used destinations (kept in a SharedObject when the unit allows).
   Picking one sets the destination: the map then draws the straight line and
   distance to it.
-- **MAP** browses the offline atlas through the native picture viewer
-  (mode 80), opening `MAPS/Z/B/X_Y` folders a step at a time.
+- The offline atlas (`MAPS/` through the native picture viewer, mode 80) has no
+  button any more: it needs the unit's picture button.
+
+### Road map data (`make roads`)
+
+`headunit/maps/roads.py` reads an OpenStreetMap extract (Victoria from
+download.openstreetmap.fr, ~270 MB) with pyosmium and writes
+`build/maps/roads.as`, which `build.py` puts in the movie when it exists.
+Roads in three layers (motorway/trunk/primary; secondary/tertiary; minor),
+joined end to end, simplified to 10-15 m, 2e-5 degree steps, tiled
+(0.08 / 0.04 / 0.02 degree) and polyline-encoded; tiles are packed into
+chunks under 60 KB (an AS2 push limit) found by binary search. All of
+Victoria is 3.7 MB of roads and ~100 KB of places; the movie is 4.4 MB.
+**The movie must stay under 4.85 MB**, the stock movie's size: MM.DAT keeps
+its size and the movie replaces the stock one in place. Map data (c)
+OpenStreetMap contributors, ODbL: it isn't shown on screen (a private car);
+credit it if the map is ever shared.
 
 ## Conventions that matter on this player
 

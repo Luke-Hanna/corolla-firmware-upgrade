@@ -15,9 +15,9 @@ done
 [ -x "$RUFFLE" ] || { echo "ruffle not found: set RUFFLE" >&2; exit 2; }
 
 LOG="$REPO/build/ui/test.log"
-RUST_LOG=warn,avm_trace=info timeout 60 "$RUFFLE" "$SWF" >"$LOG" 2>&1 &
+RUST_LOG=warn,avm_trace=info timeout 120 "$RUFFLE" "$SWF" >"$LOG" 2>&1 &
 PID=$!
-for _ in $(seq 1 120); do
+for _ in $(seq 1 240); do
   grep -q "TESTS DONE" "$LOG" 2>/dev/null && break
   sleep 0.5
 done

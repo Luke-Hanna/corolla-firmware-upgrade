@@ -58,6 +58,14 @@ T_add(0, function ()
    var word = false;
    for (var i = 0; i < f.length; i++) if (f[i][0] == "NORTH MELBOURNE") word = true;
    T_ok(word, "place search by word");
+   if (typeof (R_PLACES) == "object")
+   {
+      f = N_find("MILDU");
+      T_ok(f.length > 0 && f[0][0] == "MILDURA" && f[0][1] < -34 && f[0][1] > -34.4, "all of Victoria: Mildura found");
+      f = N_find("LORNE");
+      T_ok(f.length > 0 && f[0][0] == "LORNE", "all of Victoria: Lorne found");
+      T_ok(N_places().length > 2500, "over 2500 places (" + N_places().length + ")");
+   }
    var d = N_distance(-37.8136, 144.9631, -37.8243, 144.9656);
    T_ok(d > 1100 && d < 1300, "distance Melbourne-Southbank about 1.2 km (" + Math.round(d) + ")");
 });
@@ -134,6 +142,93 @@ T_add(200, function ()
 T_add(200, function ()
 {
    T_ok(!N.posLive && M_title() == "Phone title" && M_artist() == "Phone artist", "plain fields again: phone song, position no longer live");
+   SN_go(17);
+});
+
+var RD_T = 0;
+// ---- NAV roads: drawn around the car, moved with it, drawn again near the edge -------------
+T_add(100, function ()
+{
+   N.scale = 1;
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81360,144.96310|M:1~Song~Artist", 68, "1"], 78);
+   SN_go(17);
+   R_show("NAV");
+});
+T_add(1500, function ()
+{
+   if (!RD_have()) { T_ok(true, "roads: none built in (make roads), skipped"); return; }
+   T_ok(RD.queue.length == 0 && RD.drawn > 5, "roads around the CBD drawn (" + RD.drawn + " tiles)");
+   T_ok(RD.mc.C._width > 200 && RD.mc.A._width > 200, "minor and major roads at 10 m/px");
+   T_ok(Math.abs(RD.lat0 - N.lat) < 1e-9 && Math.abs(N.lat + 37.8136) < 1e-9, "anchored at the car (" + RD.lat0 + " / " + N.lat + ")");
+   RD_T = RD.mc._x;
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81360,144.96410|M:1~Song~Artist", 68, "1"], 78);   // ~88 m east
+});
+T_add(300, function ()
+{
+   if (!RD_have()) return;
+   T_ok(RD.lng0 == 144.9631 && Math.abs(RD.mc._x - (RD_T - 8.8)) < 0.5, "a short move only moves the roads");
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81360,144.97910|M:1~Song~Artist", 68, "1"], 78);   // ~1.4 km east
+});
+T_add(1500, function ()
+{
+   if (!RD_have()) return;
+   T_ok(RD.lng0 == 144.9791 && RD.queue.length == 0, "near the edge: drawn again around the car");
+   T_ok(RD_status().indexOf("done in") > 0, "SYSTEM shows the drawing time");
+   N.scale = 4;
+   S.dirty = true;
+});
+T_add(1500, function ()
+{
+   if (!RD_have()) return;
+   T_ok(RD.mpp == 120 && RD.mc.C._width == 0 && RD.mc.A._width > 200, "zoomed out: major roads only");
+   N.scale = 1;
+   SN_go(17);
+});
+
+// ---- auto zoom: out with speed, back in when slow; + / - take over ----------------------------
+T_add(100, function ()
+{
+   N_AUTO_HOLD = 300;
+   N.auto = true;
+   N.scale = 1;
+   R_show("NAV");
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81360,144.96310,90|S:100|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(1500, function ()
+{
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81370,144.96310,90|S:100|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(1500, function ()
+{
+   T_ok(N.scale == 3, "100 km/h: zoomed out to main roads (" + N_SCALES[N.scale] + " m/px)");
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81380,144.96310,90|S:85|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(1500, function ()
+{
+   T_ok(N.scale == 3, "85 km/h: stays out (no hunting)");
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81390,144.96310,90|S:30|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(1500, function ()
+{
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81400,144.96310,90|S:30|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(1500, function ()
+{
+   T_ok(N.scale == 1, "30 km/h: back to street level");
+   T_ok(R.content.auto.style == "on", "AUTO shown on");
+   T_press("R.content.in");
+});
+T_add(300, function ()
+{
+   T_ok(!N.auto && N.scale == 0 && R.content.auto.style == "plain", "+ takes the zoom over, AUTO off");
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81410,144.96310,90|S:100|M:1~Song~Artist", 68, "1"], 78);
+});
+T_add(1500, function ()
+{
+   T_ok(N.scale == 0, "manual zoom kept at speed");
+   T_press("R.content.auto");
+   N.scale = 1;
+   N_AUTO_HOLD = 4000;
    SN_go(17);
 });
 

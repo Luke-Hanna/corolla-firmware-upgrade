@@ -13,7 +13,8 @@
 
 var N = {lat: 0, lng: 0, heading: -1, gpsAt: 0, turnDist: "", turnDir: "", turnStreet: "", turnAt: 0,
    route: [], routeAt: 0, mTitle: "", mArtist: "", mPlaying: false, mAt: 0, last: "",
-   dest: null, destName: "", scale: 2, recent: [], posLive: false, mLive: false};
+   dest: null, destName: "", scale: 1, recent: [], posLive: false, mLive: false,
+   speed: -1, speedAt: 0, auto: true, autoWant: -1, autoSince: 0, autoPause: 0};
 // posLive: the latest data string still carries a position. The head unit passes
 // the album on only when it changes, so a parked car's position arrives once and
 // then nothing: it stays valid until the bridge sends a string without one (it
@@ -72,6 +73,11 @@ function N_take_data(s)
          N.turnAt = now;
          sawTurn = true;
       }
+      else if (t == "S:")                // km/h, from the bridge GPS: the auto zoom
+      {
+         var kmh = parseFloat(v);
+         if (!isNaN(kmh)) { N.speed = kmh; N.speedAt = now; }
+      }
       else if (t == "R:")
       {
          var r = v.split(",");
@@ -97,6 +103,30 @@ function N_take_data(s)
    if (sawPos && !sawTurn) N.turnDist = "";    // position without a turn: no active guidance
    S.dirty = true;
    return true;
+}
+
+// Auto zoom: street level in town, further out as the speed rises. A new zoom must
+// be wanted for N_AUTO_HOLD ms first (no hunting at a threshold), and the bands
+// overlap (zoom out at 60 / 90 km/h, back in under 50 / 80).
+var N_AUTO_HOLD = 4000;
+function N_auto_target(kmh, cur)
+{
+   if (kmh >= 90 || (cur >= 3 && kmh >= 80)) return 3;     // 50 m/px: main roads
+   if (kmh >= 60 || (cur >= 2 && kmh >= 50)) return 2;     // 25 m/px
+   return 1;                                               // 10 m/px: every street
+}
+
+function N_auto_zoom()
+{
+   var now = getTimer();
+   if (!N.auto || N.speedAt == 0 || now - N.speedAt > 10000 || !N_have_pos() || now < N.autoPause) return;
+   var want = N_auto_target(N.speed, N.scale);
+   if (want == N.scale) { N.autoWant = -1; return; }
+   if (want != N.autoWant) { N.autoWant = want; N.autoSince = now; return; }
+   if (now - N.autoSince < N_AUTO_HOLD) return;
+   N.scale = want;
+   N.autoWant = -1;
+   N.drawn = "";
 }
 
 function N_fresh() { return N.turnAt > 0 && getTimer() - N.turnAt < 15000; }
@@ -237,7 +267,11 @@ R_add("NAV", "NAV", function (c)
    c.dist = U_text(c, "dist", CX + 60, 4, CW - 66, 28, "", 20, C_ACC, true);
    c.street = U_text(c, "street", CX + 60, 32, CW - 66, 22, "", 13, C_TXT, false);
    // fixed depths would replace the text fields above: always take the next free one
+   // map: background, roads (41-roads.as, moved as the car moves), then route / us
    c.map = c.createEmptyMovieClip("map", c.getNextHighestDepth());
+   U_rect(c.map.createEmptyMovieClip("bg", 1), CX, NAV_TOP, CW, NAV_BOTTOM - NAV_TOP, 0x0d1117);
+   RD_setup(c.map.createEmptyMovieClip("roads", 2));
+   c.map.over = c.map.createEmptyMovieClip("over", 3);
    var mask = c.createEmptyMovieClip("mask", c.getNextHighestDepth());
    U_rect(mask, CX, NAV_TOP, CW, NAV_BOTTOM - NAV_TOP, 0xffffff);
    c.map.setMask(mask);
@@ -245,11 +279,13 @@ R_add("NAV", "NAV", function (c)
    c.dest = U_text(c, "dest", CX + 8, NAV_BOTTOM - 20, CW - 16, 18, "", 11, C_TXT, false, "right");
    // (device-font text cannot sit inside the masked map clip: it would vanish)
    c.scale = U_text(c, "scale", CX + 8, NAV_BOTTOM - 26, 80, 14, "", 9, C_DIM);
-   U_button(c, "out", CX + 8, 224, 44, 42, "\u2212", function () { N.scale = Math.min(N_SCALES.length - 1, N.scale + 1); N.drawn = ""; S.dirty = true; }, "plain", 18);
-   U_button(c, "in", CX + 56, 224, 44, 42, "+", function () { N.scale = Math.max(0, N.scale - 1); N.drawn = ""; S.dirty = true; }, "plain", 18);
+   // + and - take the zoom over; AUTO gives it back to the speed
+   U_button(c, "out", CX + 8, 224, 44, 42, "\u2212", function () { N.auto = false; N.scale = Math.min(N_SCALES.length - 1, N.scale + 1); N.drawn = ""; S.dirty = true; }, "plain", 18);
+   U_button(c, "in", CX + 56, 224, 44, 42, "+", function () { N.auto = false; N.scale = Math.max(0, N.scale - 1); N.drawn = ""; S.dirty = true; }, "plain", 18);
+   c.auto = U_button(c, "auto", CX + 104, 224, 60, 42, "AUTO", function () { N.auto = !N.auto; N.autoWant = -1; S.dirty = true; }, N.auto ? "on" : "plain", 12);
    // no MAP (atlas) button: the atlas needs the head unit's picture button, and the
    // live map here runs on the bridge GPS alone
-   c.go = U_button(c, "go", CX + 104, 224, 176, 42, "DESTINATION", function () { R_show("PLACES"); }, "plain", 12);
+   c.go = U_button(c, "go", CX + 168, 224, 112, 42, "DESTINATION", function () { R_show("PLACES"); }, "plain", 12);
    N.drawn = "";
    N.bannerDir = "?";
 }, function (c)
@@ -279,11 +315,18 @@ R_add("NAV", "NAV", function (c)
    else U_set(c.dest, N.dest == null ? "" : N.dest.name);
    U_button_label(c.go, N.dest == null ? "DESTINATION" : "CHANGE");
 
+   U_button_style(c.auto, N.auto ? "on" : "plain");
+   N_auto_zoom();
+
+   // roads: follow the car (cheap: the clip moves; redrawn near the edge)
+   c.map.roads._visible = N_have_pos();
+   if (N_have_pos()) RD_place(N.lat, N.lng, N_SCALES[N.scale], CX + CW / 2, NAV_TOP + (NAV_BOTTOM - NAV_TOP) * 0.62);
+
    // redraw the map only when something it shows changed
    var key = N.lat + "," + N.lng + "," + N.heading + "," + N.routeAt + "," + N.scale + "," + (N.dest == null ? "" : N.dest.name);
    if (key == N.drawn) return;
    N.drawn = key;
-   N_draw_map(c.map);
+   N_draw_map(c.map.over);
    U_set(c.scale, N_have_pos() ? N_dist_text(N_SCALES[N.scale] * 50) : "");
    U_set(c.note, N_have_pos() ? "" : "No position yet.\nThe bridge GPS needs a clear sky view;\nthe phone page also sends one.");
 });
@@ -291,16 +334,18 @@ R_add("NAV", "NAV", function (c)
 function N_draw_map(m)
 {
    m.clear();
-   U_rect(m, CX, NAV_TOP, CW, NAV_BOTTOM - NAV_TOP, 0x0d1117);
    if (!N_have_pos()) return;
    var mpp = N_SCALES[N.scale];
    var ox = CX + CW / 2;
    var oy = NAV_TOP + (NAV_BOTTOM - NAV_TOP) * 0.62;
 
-   // grid every 10 screen-units of the scale bar
+   // no road data built in: a grid every 50 px (the scale bar's length)
    var step = 50;
-   for (var gx = ox % step; gx < CX + CW; gx += step) if (gx > CX) U_line(m, gx, NAV_TOP, gx, NAV_BOTTOM, 0x161c25, 1);
-   for (var gy = oy % step; gy < NAV_BOTTOM; gy += step) if (gy > NAV_TOP) U_line(m, CX, gy, CX + CW, gy, 0x161c25, 1);
+   if (!RD_have())
+   {
+      for (var gx = ox % step; gx < CX + CW; gx += step) if (gx > CX) U_line(m, gx, NAV_TOP, gx, NAV_BOTTOM, 0x161c25, 1);
+      for (var gy = oy % step; gy < NAV_BOTTOM; gy += step) if (gy > NAV_TOP) U_line(m, CX, gy, CX + CW, gy, 0x161c25, 1);
+   }
 
    // route
    if (N.route.length > 1 && getTimer() - N.routeAt < 120000)
@@ -420,6 +465,27 @@ var N_PLACES = [
    ["MORNINGTON", -38.2180, 145.0380], ["BALLARAT", -37.5620, 143.8500], ["BENDIGO", -36.7570, 144.2790]
 ];
 
+// Every Victorian city, town, suburb, village and locality (R_PLACES, built with the
+// roads, "NAME|lat|lng;..." biggest first), split into [name, lat, lng] on the first
+// search; without it the short list above.
+var N_ALL = null;
+function N_places()
+{
+   if (N_ALL != null) return N_ALL;
+   if (typeof (R_PLACES) != "object") { N_ALL = N_PLACES; return N_ALL; }
+   N_ALL = [];
+   for (var c = 0; c < R_PLACES.length; c++)
+   {
+      var e = R_PLACES[c].split(";");
+      for (var i = 0; i < e.length; i++)
+      {
+         var f = e[i].split("|");
+         N_ALL.push([f[0], parseFloat(f[1]), parseFloat(f[2])]);
+      }
+   }
+   return N_ALL;
+}
+
 // names that start with the text, then names containing it as a word
 function N_find(text)
 {
@@ -430,10 +496,11 @@ function N_find(text)
       for (var r = 0; r < N.recent.length && out.length < 4; r++) out.push(N.recent[r]);
       return out;
    }
-   for (var i = 0; i < N_PLACES.length && out.length < 4; i++)
-      if (N_PLACES[i][0].indexOf(text) == 0) out.push(N_PLACES[i]);
-   for (var j = 0; j < N_PLACES.length && out.length < 4; j++)
-      if (N_PLACES[j][0].indexOf(" " + text) > 0) out.push(N_PLACES[j]);
+   var all = N_places();
+   for (var i = 0; i < all.length && out.length < 4; i++)
+      if (all[i][0].indexOf(text) == 0) out.push(all[i]);
+   for (var j = 0; j < all.length && out.length < 4; j++)
+      if (all[j][0].indexOf(" " + text) > 0) out.push(all[j]);
    return out;
 }
 
@@ -444,9 +511,10 @@ function N_set_dest(p)
    N.recent.unshift(p);
    if (N.recent.length > 4) N.recent.pop();
    N_save();
-   // fit the map so we and the destination are both on it
+   // fit the map so we and the destination are both on it (auto zoom waits 10 s)
    if (N_have_pos())
    {
+      N.autoPause = getTimer() + 10000;
       var d = N_distance(N.lat, N.lng, p[1], p[2]);
       N.scale = N_SCALES.length - 1;
       for (var k = 0; k < N_SCALES.length; k++)
