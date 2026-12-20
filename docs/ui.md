@@ -95,9 +95,9 @@ Bluetooth album, wherever it comes from (bridge or phone page).
   per 100 ms tick (40 ms at most, nearest tiles first), so a slow unit fills
   the map in rather than freezing. SYSTEM shows how long a drawing took.
   Streets at 5-10 m/px, secondary roads up to 50 m/px, main roads always.
-- **Auto zoom:** with the bridge's speed (`S:`), 10 m/px under 60 km/h,
-  25 m/px from 60, 50 m/px from 90 (back in under 50 / 80), each change held
-  4 s first. + / - take the zoom over; AUTO gives it back. Picking a
+- **Auto zoom:** with the bridge's speed (`S:`), 10 m/px up to 53 km/h,
+  25 m/px over 53, 50 m/px over 93 (back in under 45 / 85: never on a speed
+  limit), each change held 4 s first. + / - take the zoom over; AUTO gives it back. Picking a
   destination shows the trip for 10 s first.
 - The info column shows the next turn (arrow, distance, street) while one is
   fresh, otherwise the song.

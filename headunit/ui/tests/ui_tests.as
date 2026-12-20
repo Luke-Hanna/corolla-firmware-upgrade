@@ -201,11 +201,11 @@ T_add(1500, function ()
 T_add(1500, function ()
 {
    T_ok(N.scale == 3, "100 km/h: zoomed out to main roads (" + N_SCALES[N.scale] + " m/px)");
-   SIM_fire("Bta", [2, "1", 23, "G:-37.81380,144.96310,90|S:85|M:1~Song~Artist", 68, "1"], 78);
+   SIM_fire("Bta", [2, "1", 23, "G:-37.81380,144.96310,90|S:88|M:1~Song~Artist", 68, "1"], 78);
 });
 T_add(1500, function ()
 {
-   T_ok(N.scale == 3, "85 km/h: stays out (no hunting)");
+   T_ok(N.scale == 3, "88 km/h: stays out (no hunting)");
    SIM_fire("Bta", [2, "1", 23, "G:-37.81390,144.96310,90|S:30|M:1~Song~Artist", 68, "1"], 78);
 });
 T_add(1500, function ()
@@ -215,6 +215,9 @@ T_add(1500, function ()
 T_add(1500, function ()
 {
    T_ok(N.scale == 1, "30 km/h: back to street level");
+   T_ok(N_auto_target(50, 1) == 1 && N_auto_target(60, 1) == 2 && N_auto_target(50, 2) == 2 &&
+        N_auto_target(90, 2) == 2 && N_auto_target(100, 2) == 3 && N_auto_target(80, 3) == 2,
+        "thresholds clear of speed limits (50 town, 60 mid, 100 far)");
    T_ok(R.content.auto.style == "on", "AUTO shown on");
    T_press("R.content.in");
 });

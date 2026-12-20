@@ -107,12 +107,13 @@ function N_take_data(s)
 
 // Auto zoom: street level in town, further out as the speed rises. A new zoom must
 // be wanted for N_AUTO_HOLD ms first (no hunting at a threshold), and the bands
-// overlap (zoom out at 60 / 90 km/h, back in under 50 / 80).
+// overlap (zoom out over 53 / 93 km/h, back in under 45 / 85). No threshold is a
+// speed limit (40, 50 ... 110), so holding the limit never sits on one.
 var N_AUTO_HOLD = 4000;
 function N_auto_target(kmh, cur)
 {
-   if (kmh >= 90 || (cur >= 3 && kmh >= 80)) return 3;     // 50 m/px: main roads
-   if (kmh >= 60 || (cur >= 2 && kmh >= 50)) return 2;     // 25 m/px
+   if (kmh > 93 || (cur >= 3 && kmh >= 85)) return 3;     // 50 m/px: main roads
+   if (kmh > 53 || (cur >= 2 && kmh >= 45)) return 2;      // 25 m/px
    return 1;                                               // 10 m/px: every street
 }
 
