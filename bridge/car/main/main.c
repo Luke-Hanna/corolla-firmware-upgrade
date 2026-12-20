@@ -83,7 +83,10 @@ void app_main(void)
     printf("#GPS %s\n", gps_start() ? "configured: 10 Hz" : "NOT ANSWERING");
     nav_start();
     printf("#I2S input %s\n", audio_start() ? "running" : "FAILED");
-    if (no_bt) printf("#GPS TEST: Bluetooth radio left OFF this boot (restart to get it back)\n");
+    if (no_bt) {
+        phone_hold_off();
+        printf("#GPS TEST: Bluetooth radio OFF and the phone-side board held OFF this boot (restart to undo)\n");
+    }
     else bt_start(&cfg, on_car_key);
     console_start();
 

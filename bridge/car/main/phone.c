@@ -142,6 +142,9 @@ void phone_reset(bool download_mode)
     pin_low(PIN_PEER_BOOT, false);
 }
 
+// GPS interference test: keep the phone-side board switched off (EN low)
+void phone_hold_off(void) { pin_low(PIN_PEER_EN, true); }
+
 bool phone_bridging(void) { return s_bridging; }
 
 void phone_flash_bridge(uint32_t baud)

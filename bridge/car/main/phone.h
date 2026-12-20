@@ -20,6 +20,7 @@ void phone_start(void);
 void phone_get(phone_t *out);
 void phone_key(const char *key);            // "PLAY", "PAUSE", "NEXT", "PREV"
 void phone_reset(bool download_mode);
+void phone_hold_off(void);           // ~gpstest: phone side off until the next restart
 // Relays the USB console to the phone side's ROM bootloader until "~~~BRIDGE-END~~~"
 // arrives or nothing happens for 2 minutes. Called from the console task.
 void phone_flash_bridge(uint32_t baud);
