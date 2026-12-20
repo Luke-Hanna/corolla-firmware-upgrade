@@ -40,7 +40,8 @@ static const char HELP[] =
     "~test on|off            fake track info + moving position every 2 s\n"
     "~connectable on|off     let a PC connect (bench tests)\n"
     "~flashpeer [baud]       pass-through to the phone side's bootloader (tools/flash_phone.py)\n"
-    "~resetpeer              restart the phone side\n";
+    "~resetpeer              restart the phone side\n"
+    "~gpstest                restart once with the Bluetooth radio off (GPS interference test)\n";
 
 void console_report(void)
 {
@@ -165,6 +166,10 @@ static void handle(char *line)
         bt_hold(true);   // inquiry/paging delays UART interrupts enough to lose bytes
         phone_flash_bridge(baud ? baud : 115200);
         bt_hold(false);
+    } else if (!strcmp(lower, "~gpstest")) {
+        extern uint32_t g_no_bt_once;
+        g_no_bt_once = 0x6E6F6274;
+        restart("GPS test: next boot without Bluetooth");
     } else if (!strcmp(lower, "~resetpeer")) {
         phone_reset(false);
         printf("#phone side restarted\n");

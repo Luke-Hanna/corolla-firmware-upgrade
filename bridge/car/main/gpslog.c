@@ -4,13 +4,14 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bt.h"
 #include "config.h"
 #include "esp_timer.h"
 #include "gps.h"
 
 #define SAMPLES      40          // a sample a minute: the last 40 minutes
 #define SAMPLE_MS    60000       // after the first two, at 15 and 30 s (short sessions)
-#define MAGIC        0x47504C32  // "GPL2"
+#define MAGIC        0x47504C33  // "GPL3"
 
 typedef struct {
     uint16_t t_s;               // seconds since power-on
@@ -27,11 +28,13 @@ typedef struct {
     uint32_t magic;
     uint16_t first_fix_s;       // 0xFFFF: none this session
     uint16_t n;                 // samples written (ring: the last SAMPLES kept)
+    uint8_t car;                // the head unit was connected in this session
+    uint8_t pad;
     sample_t s[SAMPLES];
 } glog_t;
 
-static glog_t s_log, s_prev;
-static bool s_have_prev, s_dirty;
+static glog_t s_log, s_prev, s_car;
+static bool s_have_prev, s_have_car, s_dirty;
 static uint32_t s_last_sample, s_pvt_then;
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
@@ -40,8 +43,11 @@ void gpslog_boot(void)
 {
     // keep the last session worth keeping: one with a fix or over a minute long, so a
     // few board resets on the desk (each serial connection is one) do not replace a drive
-    if (config_get_blob("gpslog", &s_prev, sizeof s_prev) && s_prev.magic == MAGIC &&
-        (s_prev.first_fix_s != 0xFFFF || s_prev.n >= 3)) {
+    // the last session in the car is kept on its own: desk sessions never replace it
+    bool got = config_get_blob("gpslog", &s_prev, sizeof s_prev) && s_prev.magic == MAGIC;
+    if (got && s_prev.car && s_prev.n >= 1) config_set_blob("gpscar", &s_prev, sizeof s_prev);
+    s_have_car = config_get_blob("gpscar", &s_car, sizeof s_car) && s_car.magic == MAGIC;
+    if (got && (s_prev.first_fix_s != 0xFFFF || s_prev.n >= 3)) {
         config_set_blob("gpsprev", &s_prev, sizeof s_prev);
         s_have_prev = true;
     } else {
@@ -61,6 +67,11 @@ void gpslog_tick(void)
     if (have && s_log.first_fix_s == 0xFFFF) {
         s_log.first_fix_s = (uint16_t)(t / 1000);
         s_dirty = true;
+    }
+    if (!s_log.car) {
+        bt_status_t b;
+        bt_status(&b);
+        if (b.car) { s_log.car = 1; s_dirty = true; }
     }
     uint32_t every = s_log.n < 2 ? 15000 : SAMPLE_MS;
     if (t - s_last_sample >= every) {
@@ -117,6 +128,8 @@ static void print_log(const char *title, const glog_t *l)
 
 void gpslog_print(void)
 {
+    if (s_have_car) print_log("last session in the car", &s_car);
+    else printf("GPSLOG no session in the car stored yet\n");
     if (s_have_prev) print_log("last session", &s_prev);
     else printf("GPSLOG no earlier session stored\n");
     print_log("this session", &s_log);

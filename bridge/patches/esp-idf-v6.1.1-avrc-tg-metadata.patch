@@ -1,11 +1,15 @@
 diff --git a/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h b/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h
-index 90570411..0297d32f 100644
+index 90570411..233de6e9 100644
 --- a/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h
 +++ b/components/bt/host/bluedroid/api/include/api/esp_avrc_api.h
-@@ -938,6 +938,33 @@ esp_err_t esp_avrc_ct_cover_art_get_linked_thumbnail(uint8_t *image_handle);
+@@ -938,6 +938,37 @@ esp_err_t esp_avrc_ct_cover_art_get_linked_thumbnail(uint8_t *image_handle);
   */
  esp_err_t esp_avrc_get_profile_status(esp_avrc_profile_status_t *profile_status);
  
++/* SOEKUL patch: open AVRCP again while A2DP stays connected (after the peer
++ * dropped it). Does nothing without an A2DP link. */
++void esp_avrc_soekul_reopen_rc(void);
++
 +/* ---- SOEKUL patch: AVRCP target metadata --------------------------------
 + * Stock Bluedroid rejects the controller's GetElementAttributes and
 + * GetPlayStatus as a target. With this patch it answers them by calling these
@@ -136,6 +140,25 @@ index 8313a65f..bd6684ff 100644
  
  #ifndef BTC_MEDIA_BITRATE_STEP
  #define BTC_MEDIA_BITRATE_STEP                 5
+diff --git a/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_av.c b/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_av.c
+index 6e6d5d99..2949bc48 100644
+--- a/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_av.c
++++ b/components/bt/host/bluedroid/btc/profile/std/a2dp/btc_av.c
+@@ -2440,4 +2440,14 @@ void btc_av_audio_buff_free(uint8_t *p_buf)
+     osi_free(p_buf);
+ }
+ 
++
++/* SOEKUL patch: open AVRCP again on a live A2DP link (the head unit dropped it).
++ * Safe from any task: BTA_AvOpenRc only posts a message to the BTA task. */
++void esp_avrc_soekul_reopen_rc(void)
++{
++#if A2D_DYNAMIC_MEMORY == TRUE
++    if (btc_av_cb_ptr == NULL) return;
++#endif
++    if (btc_av_cb.sm_handle != NULL && btc_av_cb.bta_handle != 0) BTA_AvOpenRc(btc_av_cb.bta_handle);
++}
+ #endif /* #if BTC_AV_INCLUDED */
 diff --git a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c b/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c
 index 0f5e2298..9575e764 100644
 --- a/components/bt/host/bluedroid/btc/profile/std/avrc/btc_avrc.c

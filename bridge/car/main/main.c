@@ -15,6 +15,7 @@
 #include "console.h"
 #include "driver/uart.h"
 #include "driver/uart_vfs.h"
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -54,8 +55,15 @@ static void on_car_key(uint8_t key)
     else key_to_phone(key);
 }
 
+// "~gpstest": one boot without the Bluetooth radio, to see whether it disturbs the
+// GPS (survives the software restart only; a power-on clears it)
+RTC_NOINIT_ATTR uint32_t g_no_bt_once;
+#define NO_BT_MAGIC 0x6E6F6274
+
 void app_main(void)
 {
+    bool no_bt = g_no_bt_once == NO_BT_MAGIC;
+    g_no_bt_once = 0;
     esp_err_t e = nvs_flash_init();
     if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         nvs_flash_erase();
@@ -75,7 +83,8 @@ void app_main(void)
     printf("#GPS %s\n", gps_start() ? "configured: 10 Hz" : "NOT ANSWERING");
     nav_start();
     printf("#I2S input %s\n", audio_start() ? "running" : "FAILED");
-    bt_start(&cfg, on_car_key);
+    if (no_bt) printf("#GPS TEST: Bluetooth radio left OFF this boot (restart to get it back)\n");
+    else bt_start(&cfg, on_car_key);
     console_start();
 
     uint32_t last_meta = 0, last_report = 0, last_audio = 0;
@@ -85,10 +94,10 @@ void app_main(void)
         if (t - last_meta >= 200 && !phone_bridging()) {   // 5 Hz
             navdata_t m;
             navdata_build(&m, console_test_mode());
-            bt_set_meta(&m);
+            if (!no_bt) bt_set_meta(&m);
             last_meta = t;
         }
-        bt_tick();
+        if (!no_bt) bt_tick();
         nav_tick(t, key_to_phone);
         if (t - last_audio >= 30000) {     // flight recorder: audio trouble while streaming
             audio_stats_t a1;

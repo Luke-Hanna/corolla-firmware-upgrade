@@ -51,6 +51,8 @@ static struct {
     volatile bool notify_ok, track_reg, play_reg;
     volatile uint32_t queries, registrations, changes, keys;
     volatile uint8_t car_volume;
+    volatile uint32_t rc_lost_at;           // AVRCP dropped while A2DP stayed up (0: not lost)
+    uint8_t rc_reopens;                     // tries since it dropped
     volatile uint32_t changed_at;           // last TRACK_CHANGED, until the unit reads the info (0 after)
     volatile bool blocked_noted;
 } s = {.car_volume = 0x7f};
@@ -264,6 +266,8 @@ static void a2d_cb(esp_a2d_cb_event_t ev, esp_a2d_cb_param_t *p)
                 SAY("#car disconnected\n");
             }
             s.link = LINK_DOWN;
+            s.rc_lost_at = 0;
+            s.rc_reopens = 0;
             s.streaming = s.media_busy = false;
             s.last_page = now_ms();
             break;
@@ -331,6 +335,9 @@ static void tg_cb(esp_avrc_tg_cb_event_t ev, esp_avrc_tg_cb_param_t *p)
     case ESP_AVRC_TG_CONNECTION_STATE_EVT:
         s.rc = p->conn_stat.connected;
         avlog_add(AV_RC, s.rc, 0, 0, 0);
+        // the head unit dropped track info but kept the music: open it again (bt_tick)
+        if (!s.rc && s.link == LINK_UP) { s.rc_lost_at = now_ms(); if (!s.rc_lost_at) s.rc_lost_at = 1; }
+        if (s.rc) s.rc_lost_at = 0, s.rc_reopens = 0;
         s.track_reg = s.play_reg = false;   // registrations end with the link
         s.changed_at = 0;
         if (s.rc) {
@@ -458,6 +465,16 @@ void bt_tick(void)
     uint32_t t = now_ms();
     send_notifications();
     if (s.hold) return;
+    // AVRCP gone with A2DP still up: without it no track info (and no position)
+    // reaches the screen for the rest of the drive. Reopen after 3 s, then every 10 s.
+    if (s.link == LINK_UP && !s.rc && s.rc_lost_at &&
+        t - s.rc_lost_at >= (s.rc_reopens ? 10000u : 3000u) && s.rc_reopens < 30) {
+        s.rc_reopens++;
+        s.rc_lost_at = t ? t : 1;
+        avlog_add(AV_RC_INIT, 1, s.rc_reopens, 0, 0);
+        SAY("#AVRCP dropped by the head unit: reopening (try %u)\n", s.rc_reopens);
+        esp_avrc_soekul_reopen_rc();
+    }
     if (s.link == LINK_UP) {
         // keep the stream running unless the head unit itself suspended it
         if (!s.streaming && !s.remote_suspended && t - s.last_media >= STREAM_RETRY_MS) {

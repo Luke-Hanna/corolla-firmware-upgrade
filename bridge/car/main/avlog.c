@@ -164,7 +164,10 @@ static void print_one(const log_t *l, const char *title)
         }
         case AV_AUDIO: printf("audio trouble in the last 30 s: %u cuts, %u underruns, %u overflows, %" PRIu32 " stalls (longest so far %" PRIu32 " ms)%s\n",
                               e->c >> 1, e->a, e->b, e->d >> 16, e->d & 0xFFFF, (e->c & 1) ? ", NO input from the phone side" : ""); break;
-        case AV_RC_INIT: printf("bridge opened AVRCP itself (head unit had not, after %" PRIu32 " s)\n", e->d / 1000); break;
+        case AV_RC_INIT:
+            if (e->a == 1) printf("bridge reopened AVRCP after the head unit dropped it (try %u)\n", e->b);
+            else printf("bridge opened AVRCP itself (head unit had not, after %" PRIu32 " s)\n", e->d / 1000);
+            break;
         case AV_NAV: {
             static const char *st[] = {"idle", "no route map", "waiting for GPS", "routing", "no route", "heading for the route",
                                        "guiding", "routing again", "arrived", "unknown place"};

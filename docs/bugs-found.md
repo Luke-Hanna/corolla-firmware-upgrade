@@ -98,3 +98,14 @@ Found in the new code during the rewrite and fixed before commit:
 - An old-style turn distance (`"1.2km"`) rendered as `0 m`.
 - Bluetooth status prints could interleave with esptool traffic while
   flashing the phone side through the car side.
+
+## AVRCP dropped mid-drive, never reopened (drive 6, 51.0834)
+
+The head unit closed the AVRCP control link 58 s into the drive while A2DP (the
+music) stayed up. The bridge opened AVRCP only once, after A2DP connected, so for
+the rest of the drive no track info reached the movie: SYSTEM showed 8 updates in
+all and the first one's data string (`G:` with no position) stayed on screen.
+Fix: `esp_avrc_soekul_reopen_rc()` (stack patch, `BTA_AvOpenRc` on the live
+handle); `bt_tick` calls it 3 s after such a drop, then every 10 s (30 tries),
+logged as "bridge reopened AVRCP". Also: the GPS log now keeps the last session
+in the car apart, so plugging the board into a PC no longer replaces it.
