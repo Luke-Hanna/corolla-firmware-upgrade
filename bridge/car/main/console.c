@@ -76,6 +76,8 @@ void console_report(void)
            have_fix && f.ok ? "FIX" : "no fix", have_fix ? f.sats : 0, g.tracked, g.best_cno);
     if (have_fix && f.ok)
         printf("  %.6f %.6f  +-%.0f m  %.0f km/h", f.lat / 1e7, f.lon / 1e7, f.h_acc_mm / 1000.0, f.speed_mm_s * 0.0036);
+    else if (have_fix)          // what the receiver has so far (not yet trusted)
+        printf("  (receiver: fix type %u, %u sats, +-%.0f m)", f.fix_type, f.sats, f.h_acc_mm / 1000.0);
     printf("\n");
     if (g.rf) {
         static const char *jam[] = {"?", "ok", "WARNING", "CRITICAL"};
