@@ -68,6 +68,16 @@ python3 -m gavn card-extract sd.img out/    # the four DATs from a card image
 python3 -m gavn verify card.img --stock sd-original.img [--ui soekul.swf]
 ```
 
+## Building on another machine
+
+`make sd` needs the image last written to the card (`build/sd-last`). To carry it
+without 4 GB: `tools/carddelta.py make --base <stock> --image build/card-NNNN.img
+--out card-NNNN.delta` (only the changed 4 MiB chunks, ~80 MB), then on the other
+machine `tools/carddelta.py apply --base <stock> --delta card-NNNN.delta --out
+build/card-NNNN.img` and `echo build/card-NNNN.img > build/sd-last`. The result is
+checked byte for byte (sha1). Copy `build/maps/roads.as` and `places.txt` too:
+then no OSM extract is needed for the card.
+
 ## Turn-by-turn (the bridge's route image)
 
 ```sh
